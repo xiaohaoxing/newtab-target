@@ -142,6 +142,32 @@ docs/STORE-LISTING.md    paste-ready Chrome Web Store listing copy
 PRIVACY.md               privacy policy linked from the store
 ```
 
+## Releasing
+
+Pushing a `v*` tag builds the package and publishes it automatically.
+
+```bash
+# 1. bump package.json AND src/manifest.json to the same version
+npm version patch --no-git-tag-version   # then mirror the number in src/manifest.json
+# 2. commit, tag, push
+git commit -am "chore: release v1.0.4"
+git push
+git tag v1.0.4 && git push origin v1.0.4
+```
+
+`.github/workflows/release.yml` then:
+
+1. fails if the tag, `src/manifest.json` and `package.json` versions disagree
+2. runs `npm run lint` and `npm test`
+3. runs `npm run build` (`npm run build` also refuses a version mismatch)
+4. attaches `dist/newtab-target-v<version>.zip` to a GitHub Release
+
+The same zip is what you upload to the Chrome Web Store.
+
+Prefer doing it by hand? Upload the zip under *Releases → Assets*.
+Never commit a zip to the repository — release assets keep the git history small and stay
+downloadable at a stable URL.
+
 ## Roadmap
 
 - [ ] Per-rule countdown

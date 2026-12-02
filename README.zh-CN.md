@@ -137,6 +137,31 @@ docs/STORE-LISTING.md    可直接粘贴到 Chrome Web Store 的商店文案
 PRIVACY.md               商店链接的隐私政策
 ```
 
+## 发版
+
+推送 `v*` 标签后会自动打包并发布。
+
+```bash
+# 1. 把 package.json 和 src/manifest.json 改成同一个版本号
+npm version patch --no-git-tag-version   # 再把 src/manifest.json 里的数字改成一致
+# 2. 提交、打标签、推送
+git commit -am "chore: release v1.0.4"
+git push
+git tag v1.0.4 && git push origin v1.0.4
+```
+
+接着 `.github/workflows/release.yml` 会：
+
+1. 校验 tag、`src/manifest.json`、`package.json` 三者版本是否一致，不一致直接失败
+2. 跑 `npm run lint` 和 `npm test`
+3. 跑 `npm run build`（构建同样会拒绝版本不一致）
+4. 把 `dist/newtab-target-v<版本>.zip` 挂到 GitHub Release
+
+这个 zip 同时也是上传 Chrome Web Store 用的那个包。
+
+想手动也行：在 *Releases → Assets* 里传 zip。
+**不要把 zip 提交进仓库**——放在 Release 里能让 git 历史保持干净，还有稳定的直链。
+
 ## 路线图
 
 - [ ] 每条规则独立的倒计时

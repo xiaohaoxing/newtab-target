@@ -1,0 +1,73 @@
+name: Release
+
+# Push a tag that matches the manifest version and the zip is built, verified and
+# attached automatically:
+#
+#   npm version patch --no-git-tag-version   # or edit both version fields by hand
+#   git commit -am "chore: release v1.0.4"
+#   git push
+#   git tag v1.0.4 && git push origin v1.0.4
+#
+# The tag MUST equal the version in src/manifest.json. `npm run build` refuses to
+# package a mismatch, so a wrong tag fails here instead of shipping a bad asset.
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write # needed to create the Release and upload the asset
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Fail fast on a tag/version mismatch
+        run: |
+          TAG="${GITHUB_REF_NAME#v}"
+          MANIFEST_VERSION=$(node -p "require('./src/manifest.json').version")
+          PKG_VERSION=$(node -p "require('./package.json').version")
+          echo "tag=$TAG manifest=$MANIFEST_VERSION package=$PKG_VERSION"
+          if [ "$TAG" != "$MANIFEST_VERSION" ] || [ "$MANIFEST_VERSION" != "$PKG_VERSION" ]; then
+            echo "::error::tag ($TAG), manifest ($MANIFEST_VERSION) and package.json ($PKG_VERSION) must match"
+            exit 1
+          fi
+
+      - name: Lint manifest, locales and references
+        run: npm run lint
+
+      - name: Unit tests
+        run: npm test
+
+      - name: Build store package
+        run: npm run build
+
+      - name: Attach the zip to the release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/newtab-target-v*.zip
+          generate_release_notes: true
+          fail_on_unmatched_files: true
+          # Prereleases keep the tag visible without notifying watchers; flip to
+          # false when you want the release to count as "latest".
+          prerelease: false
+          body: |
+            ## Install
+
+            1. Download the zip below
+            2. **Unzip it** — Chrome cannot load a `.zip` file directly
+            3. `chrome://extensions/` → enable **Developer mode** → **Load unpacked** → pick the unzipped folder
+
+            Chrome Web Store upload: use the same zip, unzipped — the manifest sits at its root.
+
+            ## Install（中文）
+
+            1. 下载下方的 zip
+            2. **先解压**——Chrome 只能加载文件夹，不能直接加载 `.zip`
+            3. `chrome://extensions/` → 开启开发者模式 → 加载已解压的扩展程序 → 选解压出的文件夹
