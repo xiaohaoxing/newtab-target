@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>New tab</title>
+  <link rel="stylesheet" href="../assets/newtab.css">
+</head>
+<body data-state="loading">
+  <main id="app">
+    <!-- loading -->
+    <section id="loading" class="card">
+      <div class="spinner" aria-hidden="true"></div>
+      <p class="muted">Opening your target…</p>
+    </section>
+
+    <!-- countdown -->
+    <section id="countdown" class="card" hidden>
+      <h1>Opening <span id="cd-target" class="mono"></span></h1>
+      <p class="muted">
+        Continuing in <strong id="cd-seconds">3</strong>s ·
+        <button id="cd-cancel" type="button" class="link">stay here</button>
+      </p>
+    </section>
+
+    <!-- target is down -->
+    <section id="offline" class="card" hidden>
+      <div class="badge bad">Target unreachable</div>
+      <h1 id="offline-target" class="mono"></h1>
+      <p id="offline-reason" class="muted"></p>
+      <p class="muted">
+        Start the service (for a local dashboard that is usually
+        <code>docker compose up -d</code> in its folder), then retry.
+      </p>
+      <div class="row">
+        <button id="retry" type="button" class="primary">Retry</button>
+        <button id="offline-open-anyway" type="button">Open anyway</button>
+        <button id="offline-settings" type="button">Settings</button>
+      </div>
+    </section>
+
+    <!-- keep mode: offer a card instead of navigating -->
+    <section id="keep" class="card" hidden>
+      <h1>New tab</h1>
+      <p class="muted">Your configured target:</p>
+      <a id="keep-link" class="big-link mono" href="#" target="_top"></a>
+      <div class="row">
+        <button id="keep-go" type="button" class="primary">Open target</button>
+        <button id="keep-default" type="button">Chrome new tab</button>
+      </div>
+    </section>
+
+    <!-- error -->
+    <section id="error" class="card" hidden>
+      <div class="badge bad">Configuration problem</div>
+      <p id="error-text" class="muted"></p>
+      <div class="row">
+        <button id="error-settings" type="button" class="primary">Open settings</button>
+        <button id="error-default" type="button">Chrome new tab</button>
+      </div>
+    </section>
+  </main>
+  <script type="module" src="../src/newtab.js"></script>
+</body>
+</html>

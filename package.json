@@ -1,0 +1,13 @@
+{
+  "name": "newtab-target",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Point every Chrome new tab at a URL you choose.",
+  "type": "module",
+  "scripts": {
+    "test": "node --test",
+    "lint": "node scripts/lint.mjs",
+    "zip": "node scripts/zip.mjs"
+  },
+  "license": "MIT"
+}

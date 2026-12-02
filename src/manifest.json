@@ -1,0 +1,34 @@
+{
+  "manifest_version": 3,
+  "name": "NewTab Target",
+  "version": "1.0.0",
+  "description": "Send every new tab to a URL you choose, with rules for pinned tabs, popups, private windows and multiple targets.",
+  "default_locale": "en",
+  "minimum_chrome_version": "88",
+  "icons": {
+    "16": "icons/icon-16.png",
+    "32": "icons/icon-32.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  },
+  "chrome_url_overrides": {
+    "newtab": "pages/newtab.html"
+  },
+  "options_ui": {
+    "page": "pages/options.html",
+    "open_in_tab": true
+  },
+  "action": {
+    "default_title": "NewTab Target",
+    "default_icon": {
+      "16": "icons/icon-16.png",
+      "32": "icons/icon-32.png"
+    }
+  },
+  "background": {
+    "service_worker": "src/background.js",
+    "type": "module"
+  },
+  "permissions": ["storage", "tabs"],
+  "optional_host_permissions": ["http://*/*", "https://*/*"]
+}

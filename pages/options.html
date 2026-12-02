@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>NewTab Target — Settings</title>
+  <link rel="stylesheet" href="../assets/options.css">
+</head>
+<body>
+  <header>
+    <h1>NewTab Target</h1>
+    <p class="muted">Choose where every new tab goes. Saved instantly, synced with your Chrome profile.</p>
+  </header>
+
+  <main>
+    <section class="card">
+      <label class="switch-row">
+        <input type="checkbox" id="enabled">
+        <span>Enable redirection</span>
+      </label>
+      <p class="muted">Turn this off to get Chrome's normal new tab page back.</p>
+    </section>
+
+    <section class="card">
+      <h2>Target</h2>
+      <div class="field">
+        <label for="target">URL</label>
+        <input type="text" id="target" placeholder="http://localhost:3003/" spellcheck="false">
+        <p class="muted" id="target-hint">A bare <code>host:port</code> is accepted; <code>http://</code> is added for you.</p>
+      </div>
+
+      <div class="field">
+        <label for="mode">When a new tab opens</label>
+        <select id="mode">
+          <option value="replace">Navigate this tab to the target</option>
+          <option value="open-new">Keep Chrome's new tab and open the target beside it</option>
+          <option value="keep">Show a card with the target link</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="openInNewTabWhen">Pinned tabs</label>
+        <select id="openInNewTabWhen">
+          <option value="never">Treat like any other tab</option>
+          <option value="pinned">Open the target in a separate tab</option>
+        </select>
+        <p class="muted">Pinned tabs are often controlled with <code>Cmd/Ctrl+Shift+T</code>; a separate tab keeps the pinned slot intact.</p>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Behaviour</h2>
+
+      <div class="field">
+        <label for="healthCheck">Reachability check before navigating</label>
+        <select id="healthCheck">
+          <option value="true">On — show a "start it" card instead of an error page</option>
+          <option value="false">Off — always navigate</option>
+        </select>
+        <p class="muted">
+          When the target is a local service that is not running, Chrome would show
+          <code>ERR_CONNECTION_REFUSED</code>. With this on you get a Retry button instead.
+        </p>
+        <div class="row">
+          <button type="button" id="grant">Grant access to the target origin</button>
+          <span class="muted" id="grant-state"></span>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="countdown">Countdown</label>
+        <div class="inline">
+          <input type="number" id="countdown" min="0" max="30" step="1">
+          <span class="muted">seconds (0 = navigate immediately)</span>
+        </div>
+        <p class="muted">Press <code>Esc</code> during the countdown to stay on the card.</p>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Rules</h2>
+      <p class="muted">
+        Optional. The first rule whose pattern matches the tab wins. <code>*</code> is a wildcard, so
+        <code>*eslint*</code> catches linter tabs and <code>http://localhost:*</code> catches every local service.
+      </p>
+      <table id="rules">
+        <thead>
+          <tr><th>Pattern</th><th>Target</th><th>Mode</th><th></th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+      <div class="row">
+        <button type="button" id="add-rule">Add rule</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Data</h2>
+      <div class="row">
+        <button type="button" id="export">Export JSON</button>
+        <button type="button" id="import">Import JSON</button>
+        <button type="button" id="reset">Reset to defaults</button>
+      </div>
+      <input type="file" id="import-file" accept="application/json" hidden>
+    </section>
+
+    <p class="muted center" id="status" role="status"></p>
+  </main>
+
+  <script type="module" src="../src/options.js"></script>
+</body>
+</html>

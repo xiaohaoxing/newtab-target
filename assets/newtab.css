@@ -1,0 +1,124 @@
+:root {
+  color-scheme: dark light;
+  --bg: #0f172a;
+  --card: #1e293b;
+  --card-2: #172033;
+  --text: #e2e8f0;
+  --muted: #94a3b8;
+  --accent: #3b82f6;
+  --bad: #ef4444;
+  --good: #10b981;
+  --line: rgba(148, 163, 184, 0.22);
+}
+
+@media (prefers-color-scheme: light) {
+  :root {
+    --bg: #f8fafc;
+    --card: #ffffff;
+    --card-2: #f1f5f9;
+    --text: #0f172a;
+    --muted: #64748b;
+    --line: rgba(15, 23, 42, 0.12);
+  }
+}
+
+* { box-sizing: border-box; }
+
+html, body { height: 100%; margin: 0; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font: 14px/1.6 -apple-system, "Segoe UI", "PingFang SC", "Noto Sans CJK SC", system-ui, sans-serif;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+}
+
+#app { width: 100%; max-width: 520px; }
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 24px 26px;
+  box-shadow: 0 18px 48px rgba(2, 6, 23, 0.28);
+}
+
+h1 { font-size: 16px; font-weight: 600; margin: 0 0 8px; }
+
+p { margin: 8px 0; }
+
+.muted { color: var(--muted); font-size: 13px; }
+
+.mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12.5px; word-break: break-all; }
+
+code {
+  background: var(--card-2);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 1px 5px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12px;
+}
+
+.badge {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  padding: 2px 8px;
+  border-radius: 999px;
+  margin-bottom: 8px;
+}
+.badge.bad { background: rgba(239, 68, 68, 0.15); color: var(--bad); }
+
+.row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+
+button, .big-link {
+  font: inherit;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: var(--card-2);
+  color: var(--text);
+  padding: 8px 14px;
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-block;
+}
+
+button:hover, .big-link:hover { border-color: var(--muted); }
+
+button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+.big-link {
+  display: block;
+  margin: 12px 0 4px;
+  padding: 14px 16px;
+  font-size: 16px;
+  text-align: center;
+}
+
+button.link {
+  background: none;
+  border: 0;
+  padding: 0;
+  color: var(--accent);
+  text-decoration: underline;
+}
+
+.spinner {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 2px solid var(--line);
+  border-top-color: var(--accent);
+  animation: spin 0.7s linear infinite;
+  margin-bottom: 10px;
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+[hidden] { display: none !important; }
+
+/* Anything in options.html reuses these tokens; extras live there. */

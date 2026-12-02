@@ -1,0 +1,153 @@
+# NewTab Target
+
+> Send every Chrome new tab to a URL you choose — a self-hosted dashboard, a wiki, a search page, anything.
+> No tracking, no telemetry, no network access of its own. About 2 KB of logic and two permissions.
+
+Chrome does not let you set a new tab URL, and the extensions that do it are usually opaque
+about what they do with your browsing. This one is a few hundred lines you can read end to end.
+
+<!-- Add a screenshot: open a new tab and save it as docs/screenshot.png, then uncomment:
+![NewTab Target](docs/screenshot.png)
+-->
+
+## Why another one
+
+Most "new tab" extensions are either feature-bloated homepages with a cloud account, or
+one-liners that redirect but leave you staring at `ERR_CONNECTION_REFUSED` whenever the
+target is a local service that is not running yet.
+
+NewTab Target is built around three ideas:
+
+1. **It should be a redirect, not a homepage.** Your dashboard already exists; this just opens it.
+2. **A dead target is a normal state.** If the target is unreachable you get a card with a
+   Retry button and the command you probably need, not a browser error page.
+3. **Different tabs deserve different targets.** Optional wildcard rules let linter tabs,
+   docs tabs and ordinary tabs go to different places.
+
+## Install
+
+### Unpacked (development)
+
+```bash
+git clone https://github.com/<you>/newtab-target.git
+```
+
+1. Open `chrome://extensions/`
+2. Enable **Developer mode** (top right)
+3. Click **Load unpacked** and select the `src/` folder
+4. Chrome asks once whether you want to keep the change — confirm
+
+The first install opens the settings page. Set a target and you are done.
+
+### Packaged build
+
+```bash
+npm run zip     # -> dist/newtab-target-v1.0.0.zip
+```
+
+### Use the default without the extension
+
+Chrome can only redirect the **startup page**, not the new tab page:
+Settings → On startup → Open a specific page → add your URL. That covers the browser
+launch case; this extension covers every `Cmd/Ctrl+T`.
+
+## Settings
+
+| Option | What it does |
+| --- | --- |
+| **Enable redirection** | Off gives you Chrome's normal new tab page back. |
+| **Target URL** | `localhost:3003` is fine — `http://` is added for you. |
+| **When a new tab opens** | `Navigate this tab` · `Keep Chrome's new tab and open the target beside it` · `Show a card with the link` |
+| **Pinned tabs** | Optionally open the target in a separate tab so the pinned slot survives. |
+| **Reachability check** | Probe the target first; show a "start it" card when nothing answers. |
+| **Countdown** | `0–30` seconds before navigating. Press `Esc` to cancel. |
+| **Rules** | First matching pattern wins. Wildcards `*` and `?`. |
+
+### Rules
+
+Rules are evaluated against the new tab's URL — which is the extension's own
+`chrome-extension://…/pages/newtab.html`, so use them to distinguish *how* the tab was opened
+rather than *where you came from* (Chrome does not expose a reliable opener).
+
+```
+*incognito*            ->  a different target
+```
+
+Patterns are plain globs:
+
+```
+*eslint*               matches the linter's tab
+http://localhost:*     matches every local service
+```
+
+A rule may override the target, the mode, or both. Empty fields fall back to the global settings.
+
+## Permissions
+
+| Permission | Why |
+| --- | --- |
+| `storage` | Save your settings, synced with your Chrome profile. |
+| `tabs` | Create the separate tab used by "open beside it" and by pinned-tab handling. |
+| `optional_host_permissions` | **Optional.** Only requested when you click "Grant access" — lets the extension read the real HTTP status when probing. Without it, the probe still works but cannot distinguish a 200 from a 500. |
+
+Nothing is ever sent anywhere. There is no remote code, no analytics, no external requests
+except the reachability probe to the target you configured.
+
+## How it works
+
+```
+chrome_url_overrides.newtab ──> pages/newtab.html ──> src/newtab.js
+                                                       │
+                          ┌────────────────────────────┤
+                          │                            │
+                    enabled? off                 resolve rules
+                          │                            │
+                    chrome://newtab      mode: replace | open-new | keep
+                                                       │
+                                              health probe (optional)
+                                                       │
+                                        up ──> navigate     down ──> retry card
+```
+
+`chrome_url_overrides` cannot be toggled at runtime, so the shim is always installed and the
+page decides what to do on every load. That is also why disabling redirection is instant.
+
+Known limitation: Chrome does not allow extensions to override the new tab page in incognito
+reliably across versions, so incognito tabs may show Chrome's page.
+
+## Development
+
+```bash
+npm test        # unit tests for rule matching and URL normalisation
+npm run lint    # manifest / file consistency check
+npm run zip     # store-ready package
+```
+
+No build step: the extension is plain ES modules loaded directly by Chrome.
+
+```
+src/
+  manifest.json
+  background.js        service worker: options page, reachability probe
+  newtab.js            the shim that runs on every new tab
+  options.js           settings UI
+  shared/config.js     defaults, rule matching, URL helpers
+pages/
+  newtab.html
+  options.html
+assets/
+  newtab.css
+  options.css
+icons/
+```
+
+## Roadmap
+
+- [ ] Per-rule countdown
+- [ ] Keyboard shortcut to toggle redirection
+- [ ] Firefox port (`browser_specific_settings`, `chrome_url_overrides` works the same)
+- [ ] Translate the UI (currently English-only)
+
+## License
+
+MIT — see [LICENSE](LICENSE).
