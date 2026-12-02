@@ -26,30 +26,31 @@ NewTab Target is built around three ideas:
 
 ## Install
 
-### Unpacked (development)
+**Option A — from the release zip (recommended)**
+
+1. Download `newtab-target-v<version>.zip` from the [latest release](https://github.com/xiaohaoxing/newtab-target/releases/latest)
+2. **Unzip it** — Chrome cannot load a `.zip` file, only an unzipped folder
+3. Open `chrome://extensions/`, enable **Developer mode** (top right)
+4. Click **Load unpacked** and pick the unzipped folder
+5. Chrome asks once whether you want to keep the change — confirm
+
+> Pointing *Load unpacked* at the `.zip` itself fails with
+> `Could not unzip extension for install`. That is Chrome's behaviour, not a broken package.
+
+**Option B — from source**
 
 ```bash
 git clone https://github.com/xiaohaoxing/newtab-target.git
+cd newtab-target
+npm run build          # creates dist/repo/
 ```
 
-1. Open `chrome://extensions/`
-2. Enable **Developer mode** (top right)
-3. Click **Load unpacked** and select the `src/` folder
-4. Chrome asks once whether you want to keep the change — confirm
+Then load **`dist/repo`** through *Load unpacked*. In this repository the manifest
+sits in `src/` while `pages/` and `assets/` are its siblings, which is the layout the
+build step assembles — loading the bare `src/` folder does not work because its
+`../pages/…` paths point outside the folder Chrome was given.
 
 The first install opens the settings page. Set a target and you are done.
-
-### Packaged build
-
-```bash
-npm run zip     # -> dist/newtab-target-v1.0.0.zip
-```
-
-### Use the default without the extension
-
-Chrome can only redirect the **startup page**, not the new tab page:
-Settings → On startup → Open a specific page → add your URL. That covers the browser
-launch case; this extension covers every `Cmd/Ctrl+T`.
 
 ## Settings
 

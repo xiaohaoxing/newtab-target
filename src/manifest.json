@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "NewTab Target",
-  "version": "1.0.0",
+  "version": "1.0.2",
   "description": "Send every new tab to a URL you choose, with rules for pinned tabs, popups, private windows and multiple targets.",
   "default_locale": "en",
   "minimum_chrome_version": "88",
