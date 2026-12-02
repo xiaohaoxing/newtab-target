@@ -1,5 +1,7 @@
 # NewTab Target
 
+**English** · [简体中文](README.zh-CN.md)
+
 > Send every Chrome new tab to a URL you choose — a self-hosted dashboard, a wiki, a search page, anything.
 > No tracking, no telemetry, no network access of its own. About 2 KB of logic and two permissions.
 
@@ -7,7 +9,6 @@ Chrome does not let you set a new tab URL, and the extensions that do it are usu
 about what they do with your browsing. This one is a few hundred lines you can read end to end.
 
 <!-- Add a screenshot: open a new tab and save it as docs/screenshot.png, then uncomment:
-![NewTab Target](docs/screenshot.png)
 -->
 
 ## Why another one
@@ -121,7 +122,7 @@ reliably across versions, so incognito tabs may show Chrome's page.
 ```bash
 npm test        # unit tests for rule matching and URL normalisation
 npm run lint    # manifest / file consistency check
-npm run zip     # store-ready package
+npm run build   # dist/repo/ + store-ready zip
 ```
 
 No build step: the extension is plain ES modules loaded directly by Chrome.
