@@ -1,6 +1,6 @@
 {
   "name": "newtab-target",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "private": true,
   "description": "Point every Chrome new tab at a URL you choose.",
   "type": "module",

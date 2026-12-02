@@ -1,8 +1,11 @@
 // Options page controller.
 
 import { DEFAULTS, loadConfig, normaliseUrl, RULE_MODES, saveConfig } from "./shared/config.js";
+import { localizeDom, t } from "./shared/i18n.js";
 
 const $ = (id) => document.getElementById(id);
+
+localizeDom();
 
 let config = { ...DEFAULTS };
 let saveTimer = null;
@@ -23,7 +26,7 @@ function persist(patch, quiet = false) {
   clearTimeout(saveTimer);
   saveTimer = setTimeout(async () => {
     await saveConfig(patch);
-    if (!quiet) flash("Saved", "ok");
+    if (!quiet) flash(t("optSaved"), "ok");
   }, 150);
 }
 
@@ -49,7 +52,7 @@ function renderRules() {
     const td = document.createElement("td");
     td.colSpan = 4;
     td.className = "muted";
-    td.textContent = "No rules yet — every new tab uses the target above.";
+    td.textContent = t("optNoRules");
     tr.appendChild(td);
     body.appendChild(tr);
     return;
@@ -92,7 +95,7 @@ function renderRules() {
     tdRemove.className = "remove";
     const del = document.createElement("button");
     del.type = "button";
-    del.textContent = "Remove";
+    del.textContent = t("optRemove");
     del.addEventListener("click", () => {
       config.rules.splice(i, 1);
       persist({ rules: config.rules }, true);
@@ -115,7 +118,7 @@ async function refreshGrantState() {
   const el = $("grant-state");
   const btn = $("grant");
   if (!url || /^(chrome|chrome-extension|edge|about|file|data):/i.test(url)) {
-    el.textContent = "Not needed for this kind of URL.";
+    el.textContent = t("optGrantNotNeeded");
     btn.disabled = true;
     return;
   }
@@ -123,7 +126,7 @@ async function refreshGrantState() {
   try {
     origin = new URL(url).origin + "/*";
   } catch {
-    el.textContent = "Target URL is not valid yet.";
+    el.textContent = t("optGrantInvalid");
     btn.disabled = true;
     return;
   }
@@ -131,8 +134,8 @@ async function refreshGrantState() {
   btn.disabled = granted;
   btn.dataset.origin = origin;
   el.textContent = granted
-    ? `Access granted for ${origin}`
-    : "Optional — lets the extension read the real status code when probing.";
+    ? t("optGrantStateGranted", [origin])
+    : t("optGrantStateMissing");
   el.className = "muted" + (granted ? " ok" : "");
 }
 
@@ -166,7 +169,7 @@ $("grant").addEventListener("click", async () => {
   const origin = $("grant").dataset.origin;
   if (!origin) return;
   const ok = await chrome.permissions.request({ origins: [origin] });
-  flash(ok ? "Access granted" : "Request dismissed", ok ? "ok" : "bad");
+  flash(ok ? t("optGranted") : t("optGrantDismissed"), ok ? "ok" : "bad");
   refreshGrantState();
 });
 
@@ -199,20 +202,20 @@ $("import-file").addEventListener("change", async (e) => {
     await saveConfig(next);
     config = next;
     render();
-    flash("Imported", "ok");
+    flash(t("optImported"), "ok");
   } catch (err) {
-    flash(`Import failed: ${err.message}`, "bad");
+    flash(t("optImportFailed", [err.message]), "bad");
   } finally {
     e.target.value = "";
   }
 });
 
 $("reset").addEventListener("click", async () => {
-  if (!confirm("Reset all settings to defaults?")) return;
+  if (!confirm(t("optResetConfirm"))) return;
   await chrome.storage.sync.clear();
   config = { ...DEFAULTS };
   render();
-  flash("Reset", "ok");
+  flash(t("optResetDone"), "ok");
 });
 
 // Live-refresh when another window edits the settings.

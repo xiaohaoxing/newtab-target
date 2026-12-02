@@ -1,26 +1,4 @@
-:root {
-  color-scheme: dark light;
-  --bg: #0f172a;
-  --card: #1e293b;
-  --card-2: #172033;
-  --text: #e2e8f0;
-  --muted: #94a3b8;
-  --accent: #3b82f6;
-  --bad: #ef4444;
-  --good: #10b981;
-  --line: rgba(148, 163, 184, 0.22);
-}
-
-@media (prefers-color-scheme: light) {
-  :root {
-    --bg: #f8fafc;
-    --card: #ffffff;
-    --card-2: #f1f5f9;
-    --text: #0f172a;
-    --muted: #64748b;
-    --line: rgba(15, 23, 42, 0.12);
-  }
-}
+@import url("./tokens.css");
 
 * { box-sizing: border-box; }
 

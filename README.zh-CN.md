@@ -40,12 +40,10 @@ NewTab Target 建立在三个想法上：
 ```bash
 git clone https://github.com/xiaohaoxing/newtab-target.git
 cd newtab-target
-npm run build          # 生成 dist/repo/
 ```
 
-然后用 **加载已解压的扩展程序** 选中 **`dist/repo`**。仓库里清单放在 `src/`，
-而 `pages/`、`assets/` 与它同级，构建步骤会把它们组装成 Chrome 能接受的布局——
-直接加载裸的 `src/` 目录是不行的，因为它里面的 `../pages/…` 指向了 Chrome 被给定文件夹之外。
+然后用 **加载已解压的扩展程序** 选中 **`src/`**——它就是扩展根目录（清单在顶层）。
+`npm run build` 另外会生成 `dist/newtab-target-v<版本>.zip`，用于上传商店。
 
 首次安装会自动打开设置页，填个目标地址就完事了。
 
@@ -116,26 +114,27 @@ chrome_url_overrides.newtab ──> pages/newtab.html ──> src/newtab.js
 
 ```bash
 npm test        # 规则匹配与 URL 归一化的单元测试
-npm run lint    # 清单 / 文件一致性检查
-npm run build   # 生成 dist/repo/ 与可上传商店的 zip
+npm run lint    # 清单、多语言与引用一致性检查（商店会看的那些）
+npm run build   # 生成 dist/newtab-target-v<版本>.zip 与 dist/repo/
 ```
 
-没有构建步骤：扩展就是 Chrome 直接加载的纯 ES 模块。
+运行扩展不需要构建步骤：`src/` 就是 Chrome 直接加载的纯 ES 模块。
 
 ```
-src/
-  manifest.json
-  background.js        service worker：设置页入口、可达性探测
-  newtab.js            每个新标签页都会跑的中转逻辑
-  options.js           设置界面
-  shared/config.js     默认值、规则匹配、URL 工具
-pages/
-  newtab.html
-  options.html
-assets/
-  newtab.css
-  options.css
-icons/
+src/                     扩展根目录（== 压缩包根目录）
+  manifest.json          MV3，通过 _locales 本地化
+  newtab.html/.js/.css   每个新标签页都会跑的中转页
+  options.html/.js/.css  设置界面
+  background.js          service worker：设置页入口、可达性探测
+  tokens.css             共享设计变量
+  shared/config.js       默认值、规则匹配、URL 工具
+  shared/i18n.js         两个页面共用的 chrome.i18n 封装
+  _locales/en|zh_CN/     所有面向用户的文案
+  icons/
+scripts/                 检查与构建脚本
+test/                    node:test 测试
+docs/STORE-LISTING.md    可直接粘贴到 Chrome Web Store 的商店文案
+PRIVACY.md               商店链接的隐私政策
 ```
 
 ## 路线图
@@ -143,7 +142,7 @@ icons/
 - [ ] 每条规则独立的倒计时
 - [ ] 用快捷键一键开关跳转
 - [ ] 移植 Firefox（`browser_specific_settings`，`chrome_url_overrides` 用法相同）
-- [ ] 界面多语言（目前仅英文）
+- [x] 界面多语言（英文 + 简体中文）
 
 ## 许可
 

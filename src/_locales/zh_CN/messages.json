@@ -1,0 +1,215 @@
+{
+  "extName": {
+    "message": "NewTab Target"
+  },
+  "extDescription": {
+    "message": "把每个新标签页送到你指定的网址，支持规则、固定标签处理与可达性检查。"
+  },
+  "optSubtitle": {
+    "message": "指定每个新标签页要打开哪里。即时保存，随 Chrome 账号同步。"
+  },
+  "optEnabled": {
+    "message": "启用跳转"
+  },
+  "optEnabledHint": {
+    "message": "关闭后回到 Chrome 原生新标签页。"
+  },
+  "optTargetSection": {
+    "message": "目标"
+  },
+  "optTargetUrl": {
+    "message": "网址"
+  },
+  "optTargetHint": {
+    "message": "可以直接填「主机:端口」，会自动补上 http://。"
+  },
+  "optMode": {
+    "message": "新标签页打开时"
+  },
+  "optModeReplace": {
+    "message": "让当前标签页跳转到目标"
+  },
+  "optModeOpenNew": {
+    "message": "保留 Chrome 新标签页，在旁边另开目标"
+  },
+  "optModeKeep": {
+    "message": "只显示一张带目标链接的卡片"
+  },
+  "optPinned": {
+    "message": "固定标签页"
+  },
+  "optPinnedNever": {
+    "message": "和其它标签页一样处理"
+  },
+  "optPinnedSeparate": {
+    "message": "在单独的标签页里打开目标"
+  },
+  "optPinnedHint": {
+    "message": "用 Cmd/Ctrl+Shift+T 恢复固定标签页时，固定位不会被占用。"
+  },
+  "optBehaviourSection": {
+    "message": "行为"
+  },
+  "optHealth": {
+    "message": "跳转前检查可达性"
+  },
+  "optHealthOn": {
+    "message": "开 —— 显示「去启动它」的卡片，而不是错误页"
+  },
+  "optHealthOff": {
+    "message": "关 —— 始终直接跳转"
+  },
+  "optHealthHint": {
+    "message": "目标是未启动的本地服务时，Chrome 只会给出 ERR_CONNECTION_REFUSED。开启后会显示重试按钮。"
+  },
+  "optGrant": {
+    "message": "授予对目标源的访问权限"
+  },
+  "optGrantLabel": {
+    "message": "授予访问"
+  },
+  "optCountdown": {
+    "message": "倒计时"
+  },
+  "optCountdownUnit": {
+    "message": "秒（0 = 立即跳转）"
+  },
+  "optCountdownHint": {
+    "message": "倒计时期间按 Esc 可留在卡片页。"
+  },
+  "optRulesSection": {
+    "message": "规则"
+  },
+  "optRulesHint": {
+    "message": "可选。第一条命中的规则生效。* 是通配符，例如 *eslint* 命中 lint 页，http://localhost:* 命中所有本地服务。"
+  },
+  "optThPattern": {
+    "message": "匹配"
+  },
+  "optThTarget": {
+    "message": "目标"
+  },
+  "optThMode": {
+    "message": "模式"
+  },
+  "optAddRule": {
+    "message": "添加规则"
+  },
+  "optNoRules": {
+    "message": "还没有规则——所有新标签页都使用上面的目标。"
+  },
+  "optRemove": {
+    "message": "删除"
+  },
+  "optDataSection": {
+    "message": "数据"
+  },
+  "optExport": {
+    "message": "导出 JSON"
+  },
+  "optImport": {
+    "message": "导入 JSON"
+  },
+  "optReset": {
+    "message": "恢复默认"
+  },
+  "optResetConfirm": {
+    "message": "确定要把所有设置恢复为默认值吗？"
+  },
+  "optSaved": {
+    "message": "已保存"
+  },
+  "optImported": {
+    "message": "已导入"
+  },
+  "optResetDone": {
+    "message": "已重置"
+  },
+  "optGranted": {
+    "message": "已授予访问"
+  },
+  "optGrantDismissed": {
+    "message": "已取消请求"
+  },
+  "optGrantStateGranted": {
+    "message": "已授予访问：$ORIGIN$"
+  },
+  "optGrantStateMissing": {
+    "message": "可选——让扩展在探测时能读到真实的状态码。"
+  },
+  "optGrantNotNeeded": {
+    "message": "此类网址无需授权。"
+  },
+  "optGrantInvalid": {
+    "message": "目标网址还不可用。"
+  },
+  "optImportFailed": {
+    "message": "导入失败：$ERROR$"
+  },
+  "ntOpening": {
+    "message": "正在打开目标…"
+  },
+  "ntOpeningTo": {
+    "message": "即将打开 $TARGET$"
+  },
+  "ntContinueIn": {
+    "message": "$SECONDS$ 秒后继续 ·"
+  },
+  "ntStayHere": {
+    "message": "留在这里"
+  },
+  "ntOffline": {
+    "message": "目标无法访问"
+  },
+  "ntOfflineHint": {
+    "message": "先把服务启动起来（本地仪表盘通常是在其目录执行 docker compose up -d），然后重试。"
+  },
+  "ntRetry": {
+    "message": "重试"
+  },
+  "ntOpenAnyway": {
+    "message": "仍然打开"
+  },
+  "ntSettings": {
+    "message": "设置"
+  },
+  "ntNewTab": {
+    "message": "新标签页"
+  },
+  "ntYourTarget": {
+    "message": "你配置的目标："
+  },
+  "ntOpenTarget": {
+    "message": "打开目标"
+  },
+  "ntChromeNewTab": {
+    "message": "Chrome 新标签页"
+  },
+  "ntBadgeConfig": {
+    "message": "配置有问题"
+  },
+  "ntReasonTimeout": {
+    "message": "目标没有在限定时间内响应。"
+  },
+  "ntReasonNetwork": {
+    "message": "从这台机器连不上目标。"
+  },
+  "ntReasonEmpty": {
+    "message": "还没有配置目标网址。"
+  },
+  "ntReasonUnknown": {
+    "message": "无法确认目标状态（未授予站点权限），因此没有自动打开。"
+  },
+  "ntReasonHttp": {
+    "message": "目标返回了 $STATUS$。"
+  },
+  "ntCancelled": {
+    "message": "（已取消跳转——要新标签页请按 Ctrl+T）"
+  },
+  "ntTargetUnavailable": {
+    "message": "目标不可用。"
+  },
+  "ntOptionsOpen": {
+    "message": "打开设置"
+  }
+}

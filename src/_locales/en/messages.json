@@ -1,0 +1,215 @@
+{
+  "extName": {
+    "message": "NewTab Target"
+  },
+  "extDescription": {
+    "message": "Send every new tab to a URL you choose, with rules, pinned-tab handling and a reachability check."
+  },
+  "optSubtitle": {
+    "message": "Choose where every new tab goes. Saved instantly, synced with your Chrome profile."
+  },
+  "optEnabled": {
+    "message": "Enable redirection"
+  },
+  "optEnabledHint": {
+    "message": "Turn this off to get Chrome's normal new tab page back."
+  },
+  "optTargetSection": {
+    "message": "Target"
+  },
+  "optTargetUrl": {
+    "message": "URL"
+  },
+  "optTargetHint": {
+    "message": "A bare host:port is accepted; http:// is added for you."
+  },
+  "optMode": {
+    "message": "When a new tab opens"
+  },
+  "optModeReplace": {
+    "message": "Navigate this tab to the target"
+  },
+  "optModeOpenNew": {
+    "message": "Keep Chrome's new tab and open the target beside it"
+  },
+  "optModeKeep": {
+    "message": "Show a card with the target link"
+  },
+  "optPinned": {
+    "message": "Pinned tabs"
+  },
+  "optPinnedNever": {
+    "message": "Treat like any other tab"
+  },
+  "optPinnedSeparate": {
+    "message": "Open the target in a separate tab"
+  },
+  "optPinnedHint": {
+    "message": "Keeps the pinned slot intact when a pinned tab is reloaded with Cmd/Ctrl+Shift+T."
+  },
+  "optBehaviourSection": {
+    "message": "Behaviour"
+  },
+  "optHealth": {
+    "message": "Reachability check before navigating"
+  },
+  "optHealthOn": {
+    "message": "On — show a \"start it\" card instead of an error page"
+  },
+  "optHealthOff": {
+    "message": "Off — always navigate"
+  },
+  "optHealthHint": {
+    "message": "When the target is a local service that is not running, Chrome would show ERR_CONNECTION_REFUSED. With this on you get a Retry button instead."
+  },
+  "optGrant": {
+    "message": "Grant access to the target origin"
+  },
+  "optGrantLabel": {
+    "message": "Grant access"
+  },
+  "optCountdown": {
+    "message": "Countdown"
+  },
+  "optCountdownUnit": {
+    "message": "seconds (0 = navigate immediately)"
+  },
+  "optCountdownHint": {
+    "message": "Press Esc during the countdown to stay on the card."
+  },
+  "optRulesSection": {
+    "message": "Rules"
+  },
+  "optRulesHint": {
+    "message": "Optional. The first rule whose pattern matches the tab wins. * is a wildcard, so *eslint* catches linter tabs and http://localhost:* catches every local service."
+  },
+  "optThPattern": {
+    "message": "Pattern"
+  },
+  "optThTarget": {
+    "message": "Target"
+  },
+  "optThMode": {
+    "message": "Mode"
+  },
+  "optAddRule": {
+    "message": "Add rule"
+  },
+  "optNoRules": {
+    "message": "No rules yet — every new tab uses the target above."
+  },
+  "optRemove": {
+    "message": "Remove"
+  },
+  "optDataSection": {
+    "message": "Data"
+  },
+  "optExport": {
+    "message": "Export JSON"
+  },
+  "optImport": {
+    "message": "Import JSON"
+  },
+  "optReset": {
+    "message": "Reset to defaults"
+  },
+  "optResetConfirm": {
+    "message": "Reset all settings to defaults?"
+  },
+  "optSaved": {
+    "message": "Saved"
+  },
+  "optImported": {
+    "message": "Imported"
+  },
+  "optResetDone": {
+    "message": "Reset"
+  },
+  "optGranted": {
+    "message": "Access granted"
+  },
+  "optGrantDismissed": {
+    "message": "Request dismissed"
+  },
+  "optGrantStateGranted": {
+    "message": "Access granted for $ORIGIN$"
+  },
+  "optGrantStateMissing": {
+    "message": "Optional — lets the extension read the real status code when probing."
+  },
+  "optGrantNotNeeded": {
+    "message": "Not needed for this kind of URL."
+  },
+  "optGrantInvalid": {
+    "message": "Target URL is not valid yet."
+  },
+  "optImportFailed": {
+    "message": "Import failed: $ERROR$"
+  },
+  "ntOpening": {
+    "message": "Opening your target…"
+  },
+  "ntOpeningTo": {
+    "message": "Opening $TARGET$"
+  },
+  "ntContinueIn": {
+    "message": "Continuing in $SECONDS$s ·"
+  },
+  "ntStayHere": {
+    "message": "stay here"
+  },
+  "ntOffline": {
+    "message": "Target unreachable"
+  },
+  "ntOfflineHint": {
+    "message": "Start the service (for a local dashboard that is usually docker compose up -d in its folder), then retry."
+  },
+  "ntRetry": {
+    "message": "Retry"
+  },
+  "ntOpenAnyway": {
+    "message": "Open anyway"
+  },
+  "ntSettings": {
+    "message": "Settings"
+  },
+  "ntNewTab": {
+    "message": "New tab"
+  },
+  "ntYourTarget": {
+    "message": "Your configured target:"
+  },
+  "ntOpenTarget": {
+    "message": "Open target"
+  },
+  "ntChromeNewTab": {
+    "message": "Chrome new tab"
+  },
+  "ntBadgeConfig": {
+    "message": "Configuration problem"
+  },
+  "ntReasonTimeout": {
+    "message": "The target did not answer in time."
+  },
+  "ntReasonNetwork": {
+    "message": "The target could not be reached from this machine."
+  },
+  "ntReasonEmpty": {
+    "message": "No target URL is configured."
+  },
+  "ntReasonUnknown": {
+    "message": "Could not verify the target (no host permission granted), so it was not opened automatically."
+  },
+  "ntReasonHttp": {
+    "message": "The target answered with $STATUS$."
+  },
+  "ntCancelled": {
+    "message": "(navigating cancelled — press Ctrl+T for a new tab)"
+  },
+  "ntTargetUnavailable": {
+    "message": "The target is not available."
+  },
+  "ntOptionsOpen": {
+    "message": "Open settings"
+  }
+}

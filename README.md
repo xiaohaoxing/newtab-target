@@ -43,13 +43,10 @@ NewTab Target is built around three ideas:
 ```bash
 git clone https://github.com/xiaohaoxing/newtab-target.git
 cd newtab-target
-npm run build          # creates dist/repo/
 ```
 
-Then load **`dist/repo`** through *Load unpacked*. In this repository the manifest
-sits in `src/` while `pages/` and `assets/` are its siblings, which is the layout the
-build step assembles — loading the bare `src/` folder does not work because its
-`../pages/…` paths point outside the folder Chrome was given.
+Then load **`src/`** through *Load unpacked* — it is the extension root (manifest at the top).
+`npm run build` additionally produces `dist/newtab-target-v<version>.zip` for the store.
 
 The first install opens the settings page. Set a target and you are done.
 
@@ -121,26 +118,28 @@ reliably across versions, so incognito tabs may show Chrome's page.
 
 ```bash
 npm test        # unit tests for rule matching and URL normalisation
-npm run lint    # manifest / file consistency check
-npm run build   # dist/repo/ + store-ready zip
+npm run lint    # manifest, locale and reference consistency (what the store checks)
+npm run build   # dist/newtab-target-v<version>.zip + dist/repo/
 ```
 
-No build step: the extension is plain ES modules loaded directly by Chrome.
+No build step is required to run the extension: `src/` is plain ES modules loaded directly
+by Chrome.
 
 ```
-src/
-  manifest.json
-  background.js        service worker: options page, reachability probe
-  newtab.js            the shim that runs on every new tab
-  options.js           settings UI
-  shared/config.js     defaults, rule matching, URL helpers
-pages/
-  newtab.html
-  options.html
-assets/
-  newtab.css
-  options.css
-icons/
+src/                     the extension root (== archive root)
+  manifest.json          MV3, localized via _locales
+  newtab.html/.js/.css   the shim that runs on every new tab
+  options.html/.js/.css  settings UI
+  background.js          service worker: options page, reachability probe
+  tokens.css             shared design tokens
+  shared/config.js       defaults, rule matching, URL helpers
+  shared/i18n.js         chrome.i18n wrapper used by both pages
+  _locales/en|zh_CN/     every user-visible string
+  icons/
+scripts/                 lint + build
+test/                    node:test suites
+docs/STORE-LISTING.md    paste-ready Chrome Web Store listing copy
+PRIVACY.md               privacy policy linked from the store
 ```
 
 ## Roadmap
@@ -148,7 +147,7 @@ icons/
 - [ ] Per-rule countdown
 - [ ] Keyboard shortcut to toggle redirection
 - [ ] Firefox port (`browser_specific_settings`, `chrome_url_overrides` works the same)
-- [ ] Translate the UI (currently English-only)
+- [x] Translate the UI (English + 简体中文)
 
 ## License
 

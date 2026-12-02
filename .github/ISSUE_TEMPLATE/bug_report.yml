@@ -1,0 +1,53 @@
+name: Bug report
+description: Something does not work as expected
+labels: [bug]
+body:
+  - type: input
+    id: chrome
+    attributes:
+      label: Chrome version
+      description: From chrome://version
+      placeholder: "e.g. 158.0.8127.91"
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: NewTab Target version
+      description: Shown on chrome://extensions
+      placeholder: "e.g. 1.0.3"
+    validations:
+      required: true
+  - type: dropdown
+    id: mode
+    attributes:
+      label: Mode
+      options:
+        - Navigate this tab
+        - Open beside Chrome's new tab
+        - Show a card with the link
+        - Not sure
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Set target to ...
+        2. Press Ctrl+T
+        3. ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected vs actual
+    validations:
+      required: true
+  - type: textarea
+    id: console
+    attributes:
+      label: Errors
+      description: Errors from the new tab page console or from chrome://extensions (Service worker → Inspect)
+      render: shell

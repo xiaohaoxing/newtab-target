@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>New tab</title>
+  <link rel="stylesheet" href="newtab.css">
+</head>
+<body data-state="loading">
+  <main id="app">
+    <!-- loading -->
+    <section id="loading" class="card">
+      <div class="spinner" aria-hidden="true"></div>
+      <p class="muted" data-i18n="ntOpening">Opening your target…</p>
+    </section>
+
+    <!-- countdown -->
+    <section id="countdown" class="card" hidden>
+      <h1><span id="cd-target" class="mono"></span></h1>
+      <p class="muted">
+        <span id="cd-line"></span>
+        <button id="cd-cancel" type="button" class="link" data-i18n="ntStayHere">stay here</button>
+      </p>
+    </section>
+
+    <!-- target is down -->
+    <section id="offline" class="card" hidden>
+      <div class="badge bad" data-i18n="ntOffline">Target unreachable</div>
+      <h1 id="offline-target" class="mono"></h1>
+      <p id="offline-reason" class="muted"></p>
+      <p class="muted" data-i18n="ntOfflineHint"></p>
+      <div class="row">
+        <button id="retry" type="button" class="primary" data-i18n="ntRetry">Retry</button>
+        <button id="offline-open-anyway" type="button" data-i18n="ntOpenAnyway">Open anyway</button>
+        <button id="offline-settings" type="button" data-i18n="ntSettings">Settings</button>
+      </div>
+    </section>
+
+    <!-- keep mode: offer a card instead of navigating -->
+    <section id="keep" class="card" hidden>
+      <h1 data-i18n="ntNewTab">New tab</h1>
+      <p class="muted" data-i18n="ntYourTarget">Your configured target:</p>
+      <a id="keep-link" class="big-link mono" href="#" target="_top"></a>
+      <div class="row">
+        <button id="keep-go" type="button" class="primary" data-i18n="ntOpenTarget">Open target</button>
+        <button id="keep-default" type="button" data-i18n="ntChromeNewTab">Chrome new tab</button>
+      </div>
+    </section>
+
+    <!-- error -->
+    <section id="error" class="card" hidden>
+      <div class="badge bad" data-i18n="ntBadgeConfig">Configuration problem</div>
+      <p id="error-text" class="muted"></p>
+      <div class="row">
+        <button id="error-settings" type="button" class="primary" data-i18n="ntOptionsOpen">Open settings</button>
+        <button id="error-default" type="button" data-i18n="ntChromeNewTab">Chrome new tab</button>
+        <button id="error-open" type="button" data-i18n="ntOpenAnyway">Open anyway</button>
+      </div>
+    </section>
+  </main>
+  <script type="module" src="newtab.js"></script>
+</body>
+</html>

@@ -1,6 +1,7 @@
 // New-tab shim.
 // Chrome forces chrome_url_overrides.newtab to point here; this page decides what to do.
 
+import { localizeDom, t } from "./shared/i18n.js";
 import { loadConfig, resolveTarget, shortUrl } from "./shared/config.js";
 
 const $ = (id) => document.getElementById(id);
@@ -8,6 +9,8 @@ const CHROME_NEWTAB = "chrome://newtab/";
 
 let cancelled = false;
 let timer = null;
+
+localizeDom();
 
 function show(sectionId) {
   for (const s of ["loading", "countdown", "offline", "keep", "error"]) {
@@ -30,15 +33,17 @@ function openSettings() {
 function describeReason(reason) {
   switch (reason) {
     case "timeout":
-      return "The target did not answer in time.";
+      return t("ntReasonTimeout");
     case "network":
-      return "The target could not be reached from this machine.";
+      return t("ntReasonNetwork");
     case "empty":
-      return "No target URL is configured.";
+      return t("ntReasonEmpty");
     case "unknown":
-      return "Could not verify the target (no host permission granted), so it was not opened automatically.";
+      return t("ntReasonUnknown");
     default:
-      return reason?.startsWith("http-") ? `The target answered with ${reason.slice(5)}.` : "The target is not available.";
+      return reason?.startsWith("http-")
+        ? t("ntReasonHttp", [reason.slice(5)])
+        : t("ntTargetUnavailable");
   }
 }
 
@@ -46,10 +51,9 @@ function describeReason(reason) {
  * Check whether the target is up.
  * Returns "up" | "down" | "unknown".
  *
- * We try a tight no-cors fetch first: it needs no host permission, and a resolved
- * opaque response is enough to know "something answered on that origin".
- * If the extension holds the origin permission we re-probe from the service worker
- * to read the real status code.
+ * A tight no-cors fetch needs no host permission; an opaque response already proves
+ * something answered on that origin. With the origin permission granted we re-probe
+ * from the service worker to read the real status code.
  */
 async function health(target) {
   if (/^(chrome|chrome-extension|edge|about|file|data):/i.test(target)) return "up";
@@ -63,21 +67,19 @@ async function health(target) {
     return res.ok ? "up" : "down";
   }
 
-  // No permission: cheap same-page probe. A network error means nothing is listening.
   const controller = new AbortController();
-  const t = setTimeout(() => controller.abort(), 1500);
+  const timeout = setTimeout(() => controller.abort(), 1500);
   try {
     await fetch(target, { mode: "no-cors", cache: "no-store", signal: controller.signal });
     return "up";
   } catch {
     return "down";
   } finally {
-    clearTimeout(t);
+    clearTimeout(timeout);
   }
 }
 
-async function navigate(target) {
-  // Cross-origin "replace" from an extension page is allowed; fall back to a link if not.
+function navigate(target) {
   try {
     location.replace(target);
   } catch {
@@ -87,30 +89,51 @@ async function navigate(target) {
   }
 }
 
-async function startCountdown(target, seconds) {
-  show("countdown");
-  $("cd-target").textContent = shortUrl(target);
-  let left = seconds;
-  $("cd-seconds").textContent = String(left);
-  const tick = () => {
-    if (cancelled) return;
-    left -= 1;
-    $("cd-seconds").textContent = String(Math.max(0, left));
-    if (left <= 0) {
-      goNow(target);
-    } else {
-      timer = setTimeout(tick, 1000);
-    }
-  };
-  timer = setTimeout(tick, 1000);
-}
-
 function goNow(target) {
   if (cancelled) return;
   navigate(target);
 }
 
+function startCountdown(target, seconds) {
+  show("countdown");
+  $("cd-target").textContent = shortUrl(target);
+  let left = seconds;
+  const paint = () => {
+    $("cd-line").textContent = t("ntContinueIn", [String(Math.max(0, left))]) + " ";
+  };
+  paint();
+  const tick = () => {
+    if (cancelled) return;
+    left -= 1;
+    paint();
+    if (left <= 0) goNow(target);
+    else timer = setTimeout(tick, 1000);
+  };
+  timer = setTimeout(tick, 1000);
+}
+
+function renderOffline(target) {
+  show("offline");
+  $("offline-target").textContent = target;
+  $("offline-reason").textContent = describeReason("network");
+  $("retry").onclick = () => {
+    show("loading");
+    boot();
+  };
+  $("offline-open-anyway").onclick = () => goNow(target);
+  $("offline-settings").onclick = openSettings;
+}
+
+function renderError(message, target) {
+  show("error");
+  $("error-text").textContent = message;
+  $("error-settings").onclick = openSettings;
+  $("error-default").onclick = goChromeNewTab;
+  $("error-open").onclick = () => (target ? goNow(target) : goChromeNewTab());
+}
+
 async function boot() {
+  cancelled = false;
   const config = await loadConfig();
 
   // Target and mode for THIS tab (rules may depend on whether the tab is pinned).
@@ -129,10 +152,7 @@ async function boot() {
   }
 
   if (!target) {
-    show("error");
-    $("error-text").textContent = "No target URL configured.";
-    $("error-settings").onclick = openSettings;
-    $("error-default").onclick = goChromeNewTab;
+    renderError(t("ntReasonEmpty"), null);
     return;
   }
 
@@ -165,50 +185,39 @@ async function boot() {
   if (cancelled) return;
 
   if (state === "down") {
-    show("offline");
-    $("offline-target").textContent = target;
-    $("offline-reason").textContent = describeReason("network");
-    $("retry").onclick = () => {
-      show("loading");
-      boot();
-    };
-    $("offline-open-anyway").onclick = () => goNow(target);
-    $("offline-settings").onclick = openSettings;
+    renderOffline(target);
     return;
   }
 
   if (state === "unknown") {
-    show("error");
-    $("error-text").textContent = describeReason("unknown");
-    $("error-settings").onclick = openSettings;
-    $("error-default").onclick = () => goNow(target);
-    $("error-default").textContent = "Open anyway";
-    const link = document.createElement("button");
-    link.type = "button";
-    link.textContent = "Chrome new tab";
-    link.onclick = goChromeNewTab;
-    $("error-settings").after(link);
+    renderError(describeReason("unknown"), target);
+    $("error-open").hidden = false;
     return;
   }
 
+  $("error-open").hidden = true;
   if (config.showCountdown && config.countdownSeconds > 0) startCountdown(target, config.countdownSeconds);
   else goNow(target);
 }
 
-// Escape hatch: Esc cancels a pending countdown and keeps the tab on a card.
+// Escape during a countdown cancels it and leaves a usable card behind.
 document.addEventListener("keydown", (e) => {
-  if (e.key === "Escape") {
-    cancelled = true;
-    clearTimeout(timer);
-    show("keep");
-    $("keep-link").href = "#";
-    $("keep-link").textContent = "(navigating cancelled — press Ctrl+T for a new tab)";
-  }
+  if (e.key !== "Escape" || document.body.dataset.state !== "countdown") return;
+  cancelled = true;
+  clearTimeout(timer);
+  show("keep");
+  $("keep-link").textContent = t("ntCancelled");
+  $("keep-link").removeAttribute("href");
+  $("keep-go").onclick = goChromeNewTab;
+});
+
+$("cd-cancel").addEventListener("click", () => {
+  cancelled = true;
+  clearTimeout(timer);
+  show("keep");
+  $("keep-link").textContent = t("ntCancelled");
 });
 
 boot().catch((err) => {
-  show("error");
-  $("error-text").textContent = String(err?.message || err);
-  $("error-settings").onclick = openSettings;
-  $("error-default").onclick = goChromeNewTab;
+  renderError(String(err?.message || err), null);
 });
