@@ -132,7 +132,7 @@
     "message": "Request dismissed"
   },
   "optGrantStateGranted": {
-    "message": "Access granted for $ORIGIN$"
+    "message": "Access granted for the target origin"
   },
   "optGrantStateMissing": {
     "message": "Optional — lets the extension read the real status code when probing."
@@ -144,16 +144,16 @@
     "message": "Target URL is not valid yet."
   },
   "optImportFailed": {
-    "message": "Import failed: $ERROR$"
+    "message": "Import failed — see the browser console for details"
   },
   "ntOpening": {
     "message": "Opening your target…"
   },
   "ntOpeningTo": {
-    "message": "Opening $TARGET$"
+    "message": "Opening your target"
   },
   "ntContinueIn": {
-    "message": "Continuing in $SECONDS$s ·"
+    "message": "Continuing"
   },
   "ntStayHere": {
     "message": "stay here"
@@ -201,7 +201,7 @@
     "message": "Could not verify the target (no host permission granted), so it was not opened automatically."
   },
   "ntReasonHttp": {
-    "message": "The target answered with $STATUS$."
+    "message": "The target answered with an error status."
   },
   "ntCancelled": {
     "message": "(navigating cancelled — press Ctrl+T for a new tab)"

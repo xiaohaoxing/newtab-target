@@ -42,7 +42,7 @@ function describeReason(reason) {
       return t("ntReasonUnknown");
     default:
       return reason?.startsWith("http-")
-        ? t("ntReasonHttp", [reason.slice(5)])
+        ? `${t("ntReasonHttp")} (${reason.slice(5)})`
         : t("ntTargetUnavailable");
   }
 }
@@ -97,9 +97,11 @@ function goNow(target) {
 function startCountdown(target, seconds) {
   show("countdown");
   $("cd-target").textContent = shortUrl(target);
+  // One countdown line: "Continuing 3s ·" — the number is appended so no i18n
+  // substitution variables are needed.
   let left = seconds;
   const paint = () => {
-    $("cd-line").textContent = t("ntContinueIn", [String(Math.max(0, left))]) + " ";
+    $("cd-line").textContent = `${t("ntContinueIn")} ${Math.max(0, left)}s ·`;
   };
   paint();
   const tick = () => {

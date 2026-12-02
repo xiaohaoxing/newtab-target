@@ -162,6 +162,20 @@ git tag v1.0.4 && git push origin v1.0.4
 想手动也行：在 *Releases → Assets* 里传 zip。
 **不要把 zip 提交进仓库**——放在 Release 里能让 git 历史保持干净，还有稳定的直链。
 
+## 商店素材
+
+`npm run assets` 会启动真实扩展实例截图并输出到 `branding/`：
+
+```
+store-icon-128.png         128x128
+screenshot-1-newtab.png    1280x800
+screenshot-2-options.png   1280x800
+promo-small-440x280.png    440x280
+promo-marquee-1400x560.png 1400x560
+```
+
+需要通过 `CHROME_BIN` 指定一个能加载扩展的 Chrome（Chrome for Testing 131 可以）。
+
 ## 路线图
 
 - [ ] 每条规则独立的倒计时

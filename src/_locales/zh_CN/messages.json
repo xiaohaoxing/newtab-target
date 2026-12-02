@@ -132,7 +132,7 @@
     "message": "已取消请求"
   },
   "optGrantStateGranted": {
-    "message": "已授予访问：$ORIGIN$"
+    "message": "已授予对目标源的访问权限"
   },
   "optGrantStateMissing": {
     "message": "可选——让扩展在探测时能读到真实的状态码。"
@@ -144,16 +144,16 @@
     "message": "目标网址还不可用。"
   },
   "optImportFailed": {
-    "message": "导入失败：$ERROR$"
+    "message": "导入失败——详情见浏览器控制台"
   },
   "ntOpening": {
     "message": "正在打开目标…"
   },
   "ntOpeningTo": {
-    "message": "即将打开 $TARGET$"
+    "message": "即将打开目标"
   },
   "ntContinueIn": {
-    "message": "$SECONDS$ 秒后继续 ·"
+    "message": "即将继续"
   },
   "ntStayHere": {
     "message": "留在这里"
@@ -201,7 +201,7 @@
     "message": "无法确认目标状态（未授予站点权限），因此没有自动打开。"
   },
   "ntReasonHttp": {
-    "message": "目标返回了 $STATUS$。"
+    "message": "目标返回了错误状态码。"
   },
   "ntCancelled": {
     "message": "（已取消跳转——要新标签页请按 Ctrl+T）"

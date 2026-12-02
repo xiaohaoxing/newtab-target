@@ -168,6 +168,20 @@ Prefer doing it by hand? Upload the zip under *Releases → Assets*.
 Never commit a zip to the repository — release assets keep the git history small and stay
 downloadable at a stable URL.
 
+## Store assets
+
+`npm run assets` captures the store images from a live extension instance into `branding/`:
+
+```
+store-icon-128.png         128x128
+screenshot-1-newtab.png    1280x800
+screenshot-2-options.png   1280x800
+promo-small-440x280.png    440x280
+promo-marquee-1400x560.png 1400x560
+```
+
+It needs an extension-capable Chrome via `CHROME_BIN` (Chrome for Testing 131 works).
+
 ## Roadmap
 
 - [ ] Per-rule countdown

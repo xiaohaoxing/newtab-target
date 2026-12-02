@@ -134,7 +134,7 @@ async function refreshGrantState() {
   btn.disabled = granted;
   btn.dataset.origin = origin;
   el.textContent = granted
-    ? t("optGrantStateGranted", [origin])
+    ? `${t("optGrantStateGranted")} — ${origin}`
     : t("optGrantStateMissing");
   el.className = "muted" + (granted ? " ok" : "");
 }
@@ -204,7 +204,7 @@ $("import-file").addEventListener("change", async (e) => {
     render();
     flash(t("optImported"), "ok");
   } catch (err) {
-    flash(t("optImportFailed", [err.message]), "bad");
+    flash(t("optImportFailed"), "bad");
   } finally {
     e.target.value = "";
   }
