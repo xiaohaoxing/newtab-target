@@ -176,6 +176,8 @@ promo-marquee-1400x560.png 1400x560
 
 需要通过 `CHROME_BIN` 指定一个能加载扩展的 Chrome（Chrome for Testing 131 可以）。
 
+要上架 Chrome 应用商店？后台每一栏要填的内容——商店文案、隐私问答、权限理由、图片素材清单——都在 [docs/SUBMISSION.md](docs/SUBMISSION.md)。
+
 ## 路线图
 
 - [ ] 每条规则独立的倒计时

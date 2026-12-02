@@ -182,6 +182,8 @@ promo-marquee-1400x560.png 1400x560
 
 It needs an extension-capable Chrome via `CHROME_BIN` (Chrome for Testing 131 works).
 
+Shipping to the Chrome Web Store? Everything the dashboard asks for — listing copy, privacy answers, permission justifications and the asset checklist — is in [docs/SUBMISSION.md](docs/SUBMISSION.md).
+
 ## Roadmap
 
 - [ ] Per-rule countdown
