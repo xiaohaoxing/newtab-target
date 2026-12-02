@@ -29,7 +29,7 @@ NewTab Target is built around three ideas:
 ### Unpacked (development)
 
 ```bash
-git clone https://github.com/<you>/newtab-target.git
+git clone https://github.com/xiaohaoxing/newtab-target.git
 ```
 
 1. Open `chrome://extensions/`
