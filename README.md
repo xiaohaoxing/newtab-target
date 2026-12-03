@@ -27,7 +27,13 @@ NewTab Target is built around three ideas:
 
 ## Install
 
-**Option A — from the release zip (recommended)**
+**Option A — from the Chrome Web Store (recommended)**
+
+[**Install NewTab Target from the Chrome Web Store**](https://chromewebstore.google.com/detail/newtab-target/lcoadojncbmofobmiihbnalkohjjgmpl)
+
+Open the link, click **Add to Chrome** and confirm. Chrome keeps it updated from then on.
+
+**Option B — from the release zip (offline / manual install)**
 
 1. Download `newtab-target-v<version>.zip` from the [latest release](https://github.com/xiaohaoxing/newtab-target/releases/latest)
 2. **Unzip it** — Chrome cannot load a `.zip` file, only an unzipped folder
@@ -38,7 +44,10 @@ NewTab Target is built around three ideas:
 > Pointing *Load unpacked* at the `.zip` itself fails with
 > `Could not unzip extension for install`. That is Chrome's behaviour, not a broken package.
 
-**Option B — from source**
+> If you installed from the store, remove that copy first — otherwise you end up with two
+> extensions sharing a name.
+
+**Option C — from source**
 
 ```bash
 git clone https://github.com/xiaohaoxing/newtab-target.git

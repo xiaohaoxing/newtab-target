@@ -24,7 +24,13 @@ NewTab Target 建立在三个想法上：
 
 ## 安装
 
-**方式 A —— 用 Release 里的 zip（推荐）**
+**方式 A —— 从 Chrome 应用商店安装（推荐）**
+
+[**在 Chrome 应用商店安装 NewTab Target**](https://chromewebstore.google.com/detail/newtab-target/lcoadojncbmofobmiihbnalkohjjgmpl)
+
+点上面的链接 → **添加至 Chrome** → 确认即可。之后 Chrome 会自动更新。
+
+**方式 B —— 用 Release 里的 zip（离线 / 手动安装）**
 
 1. 从 [最新 Release](https://github.com/xiaohaoxing/newtab-target/releases/latest) 下载 `newtab-target-v<版本>.zip`
 2. **先解压**——Chrome 只能加载解压后的文件夹，不能直接加载 `.zip`
@@ -35,7 +41,9 @@ NewTab Target 建立在三个想法上：
 > 直接把 `.zip` 交给「加载已解压的扩展程序」会报
 > `Could not unzip extension for install`。这是 Chrome 的行为，不是包坏了。
 
-**方式 B —— 从源码**
+> 从商店安装过的话，先卸载再手动加载，否则会出现两个同名扩展。
+
+**方式 C —— 从源码**
 
 ```bash
 git clone https://github.com/xiaohaoxing/newtab-target.git

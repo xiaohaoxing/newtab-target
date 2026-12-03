@@ -8,14 +8,20 @@
 
 | # | 项目 | 状态 | 备注 |
 |---|---|---|---|
-| 1 | 开发者账号注册 | ⬜ 待你操作 | 一次性 $5，需要信用卡 |
+| 1 | 开发者账号注册 | ✅ 已完成 | — |
 | 2 | 上传包 | ✅ 已就绪 | `newtab-target-v1.0.4.zip`（Release 链接见下） |
-| 3 | 商店详情 Store listing | ✅ 文案已备 | 见 §3 |
-| 4 | 隐私 Privacy | ✅ 文案已备 | 见 §4 |
-| 5 | 分发 Distribution | ✅ 已定 | 公开 / 免费 / 全地区 |
+| 3 | 商店详情 Store listing | ✅ 已上线 | 见 §3 |
+| 4 | 隐私 Privacy | ✅ 已上线 | 见 §4 |
+| 5 | 分发 Distribution | ✅ 已上线 | 公开 / 免费 / 全地区 |
 | 6 | 图片素材 | ✅ 已生成 | `branding/` 5 个文件，见 §5 |
 | 7 | 真机手动验收 | ⬜ 建议先做 | 见 §6 |
-| 8 | 提交审核 | ⬜ 待你操作 | 见 §7 |
+| 8 | 提交审核 | ✅ 审核通过 | 见 §7 |
+
+**商店页面（已上架）**
+
+```
+https://chromewebstore.google.com/detail/newtab-target/lcoadojncbmofobmiihbnalkohjjgmpl
+```
 
 **上传包（v1.0.4）**
 
