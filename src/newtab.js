@@ -138,13 +138,12 @@ async function boot() {
   cancelled = false;
   const config = await loadConfig();
 
-  // Target and mode for THIS tab (rules may depend on whether the tab is pinned).
+  // Target and mode for THIS tab. Pinned tabs behave like any other: the pinned slot
+  // is preserved for the redirect, so new tabs land on the target in place.
   const me = await chrome.tabs.getCurrent().catch(() => null);
   const urls = me ? [me.url, me.pendingUrl] : [];
   const resolved = resolveTarget(config, urls);
-  let mode = resolved.mode;
-
-  if (me?.pinned && config.openInNewTabWhen === "pinned") mode = "open-new";
+  const mode = resolved.mode;
 
   const target = String(resolved.target || "").trim();
 

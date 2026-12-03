@@ -1,234 +1,104 @@
-// Options page controller.
+// Settings popover controller.
+// One job: a URL that takes effect. Everything else lives behind "Advanced".
 
-import { DEFAULTS, loadConfig, normaliseUrl, RULE_MODES, saveConfig } from "./shared/config.js";
+import { DEFAULTS, isValidTarget, loadConfig, normaliseUrl, saveConfig } from "./shared/config.js";
 import { localizeDom, t } from "./shared/i18n.js";
 
 const $ = (id) => document.getElementById(id);
 
 localizeDom();
 
-let config = { ...DEFAULTS };
-let saveTimer = null;
+let config = { ...await loadConfig() };
 
-function flash(text, kind = "") {
-  const el = $("status");
-  el.textContent = text;
-  el.className = `muted center ${kind}`;
-  clearTimeout(flash._t);
-  flash._t = setTimeout(() => {
-    el.textContent = "";
-    el.className = "muted center";
-  }, 2200);
-}
+// ────────────────────────────── save ──────────────────────────────
 
-function persist(patch, quiet = false) {
+async function persist(patch) {
   config = { ...config, ...patch };
-  clearTimeout(saveTimer);
-  saveTimer = setTimeout(async () => {
-    await saveConfig(patch);
-    if (!quiet) flash(t("optSaved"), "ok");
-  }, 150);
+  await saveConfig(patch);
 }
 
-// ────────────────────────────── rendering ──────────────────────────────
+/** Commit the URL box (trimming and adding a scheme). Returns the saved URL, or "". */
+async function commitTarget() {
+  const url = normaliseUrl($("target").value.trim());
+  // Never store something that cannot be opened; leave the text so it can be fixed.
+  if (!isValidTarget(url)) {
+    renderStatus();
+    return "";
+  }
+  if (url !== $("target").value) $("target").value = url;
+  await persist({ target: url });
+  renderStatus();
+  return url;
+}
+
+// ────────────────────────────── render ──────────────────────────────
+
+/**
+ * The only copy on the sheet: a problem with the field, shown while it is being fixed.
+ * Everything explanatory lives in tooltips instead.
+ */
+function renderStatus() {
+  const typed = $("target").value.trim();
+  const problem = typed && !isValidTarget(normaliseUrl(typed));
+  const hint = $("hint");
+  hint.textContent = problem ? t("optTargetInvalid") : "";
+  hint.classList.toggle("bad", !!problem);
+  hint.hidden = !problem;
+  // Only a valid URL can be committed; Done and Enter stay disabled otherwise.
+  $("go").disabled = !typed || !!problem;
+}
 
 function render() {
   $("enabled").checked = !!config.enabled;
   $("target").value = config.target || "";
-  $("mode").value = config.mode || "replace";
-  $("openInNewTabWhen").value = config.openInNewTabWhen || "never";
-  $("healthCheck").value = String(config.healthCheck !== false);
   $("countdown").value = Number(config.countdownSeconds) || 0;
-  renderRules();
-  refreshGrantState();
-}
-
-function renderRules() {
-  const body = $("rules").querySelector("tbody");
-  body.innerHTML = "";
-
-  if (!config.rules.length) {
-    const tr = document.createElement("tr");
-    const td = document.createElement("td");
-    td.colSpan = 4;
-    td.className = "muted";
-    td.textContent = t("optNoRules");
-    tr.appendChild(td);
-    body.appendChild(tr);
-    return;
-  }
-
-  config.rules.forEach((rule, i) => {
-    const tr = document.createElement("tr");
-
-    const tdPattern = document.createElement("td");
-    const pattern = document.createElement("input");
-    pattern.type = "text";
-    pattern.value = rule.pattern || "";
-    pattern.placeholder = "*eslint*";
-    pattern.spellcheck = false;
-    pattern.addEventListener("input", () => updateRule(i, { pattern: pattern.value }));
-    tdPattern.appendChild(pattern);
-
-    const tdTarget = document.createElement("td");
-    const target = document.createElement("input");
-    target.type = "text";
-    target.value = rule.target || "";
-    target.placeholder = config.target || "http://localhost:3003/";
-    target.spellcheck = false;
-    target.addEventListener("input", () => updateRule(i, { target: target.value }));
-    tdTarget.appendChild(target);
-
-    const tdMode = document.createElement("td");
-    const mode = document.createElement("select");
-    for (const m of RULE_MODES) {
-      const opt = document.createElement("option");
-      opt.value = m;
-      opt.textContent = m;
-      mode.appendChild(opt);
-    }
-    mode.value = rule.mode || config.mode || "replace";
-    mode.addEventListener("change", () => updateRule(i, { mode: mode.value }));
-    tdMode.appendChild(mode);
-
-    const tdRemove = document.createElement("td");
-    tdRemove.className = "remove";
-    const del = document.createElement("button");
-    del.type = "button";
-    del.textContent = t("optRemove");
-    del.addEventListener("click", () => {
-      config.rules.splice(i, 1);
-      persist({ rules: config.rules }, true);
-      renderRules();
-    });
-    tdRemove.appendChild(del);
-
-    tr.append(tdPattern, tdTarget, tdMode, tdRemove);
-    body.appendChild(tr);
-  });
-}
-
-function updateRule(i, patch) {
-  config.rules[i] = { ...config.rules[i], ...patch };
-  persist({ rules: config.rules }, true);
-}
-
-async function refreshGrantState() {
-  const url = normaliseUrl($("target").value);
-  const el = $("grant-state");
-  const btn = $("grant");
-  if (!url || /^(chrome|chrome-extension|edge|about|file|data):/i.test(url)) {
-    el.textContent = t("optGrantNotNeeded");
-    btn.disabled = true;
-    return;
-  }
-  let origin;
-  try {
-    origin = new URL(url).origin + "/*";
-  } catch {
-    el.textContent = t("optGrantInvalid");
-    btn.disabled = true;
-    return;
-  }
-  const granted = await chrome.permissions.contains({ origins: [origin] });
-  btn.disabled = granted;
-  btn.dataset.origin = origin;
-  el.textContent = granted
-    ? `${t("optGrantStateGranted")} — ${origin}`
-    : t("optGrantStateMissing");
-  el.className = "muted" + (granted ? " ok" : "");
+  $("healthCheck").checked = config.healthCheck !== false;
+  document.body.classList.toggle("is-disabled", !config.enabled);
+  renderStatus();
 }
 
 // ────────────────────────────── wiring ──────────────────────────────
 
-$("enabled").addEventListener("change", (e) => persist({ enabled: e.target.checked }));
+// Blur commits. Clicking "Done" blurs first, so the save triggered by the blur and the
+// one from submit would race; share a single in-flight commit between them.
+let committing = null;
+const commit = () => (committing ??= commitTarget().finally(() => { committing = null; }));
 
-$("target").addEventListener("blur", () => {
-  const url = normaliseUrl($("target").value);
-  $("target").value = url;
-  persist({ target: url });
-  refreshGrantState();
+$("target").addEventListener("blur", commit);
+$("target").addEventListener("input", renderStatus);
+
+// Enter and "Done" both commit; "Done" also closes the popover.
+$("form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  await commit();
+  window.close();
 });
 
-$("target").addEventListener("input", () => {
-  clearTimeout(refreshGrantState._t);
-  refreshGrantState._t = setTimeout(refreshGrantState, 400);
+$("enabled").addEventListener("change", async (e) => {
+  await persist({ enabled: e.target.checked });
+  document.body.classList.toggle("is-disabled", !config.enabled);
+  renderStatus();
 });
 
-$("mode").addEventListener("change", (e) => persist({ mode: e.target.value }));
-$("openInNewTabWhen").addEventListener("change", (e) => persist({ openInNewTabWhen: e.target.value }));
-$("healthCheck").addEventListener("change", (e) => persist({ healthCheck: e.target.value === "true" }));
-
-$("countdown").addEventListener("change", (e) => {
+$("countdown").addEventListener("change", async (e) => {
   const n = Math.max(0, Math.min(30, Number(e.target.value) || 0));
-  $("countdown").value = n;
-  persist({ countdownSeconds: n, showCountdown: n > 0 });
+  e.target.value = n;
+  await persist({ countdownSeconds: n, showCountdown: n > 0 });
 });
 
-$("grant").addEventListener("click", async () => {
-  const origin = $("grant").dataset.origin;
-  if (!origin) return;
-  const ok = await chrome.permissions.request({ origins: [origin] });
-  flash(ok ? t("optGranted") : t("optGrantDismissed"), ok ? "ok" : "bad");
-  refreshGrantState();
+$("healthCheck").addEventListener("change", async (e) => {
+  await persist({ healthCheck: e.target.checked });
 });
 
-$("add-rule").addEventListener("click", () => {
-  config.rules.push({ pattern: "", target: "", mode: config.mode || "replace" });
-  persist({ rules: config.rules }, true);
-  renderRules();
-  const inputs = $("rules").querySelectorAll("tbody tr td:first-child input");
-  inputs[inputs.length - 1]?.focus();
-});
-
-$("export").addEventListener("click", () => {
-  const blob = new Blob([JSON.stringify(config, null, 2)], { type: "application/json" });
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(blob);
-  a.download = "newtab-target-settings.json";
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-});
-
-$("import").addEventListener("click", () => $("import-file").click());
-
-$("import-file").addEventListener("change", async (e) => {
-  const file = e.target.files?.[0];
-  if (!file) return;
-  try {
-    const parsed = JSON.parse(await file.text());
-    const next = { ...DEFAULTS, ...parsed };
-    if (!Array.isArray(next.rules)) next.rules = [];
-    await saveConfig(next);
-    config = next;
-    render();
-    flash(t("optImported"), "ok");
-  } catch (err) {
-    flash(t("optImportFailed"), "bad");
-  } finally {
-    e.target.value = "";
-  }
-});
-
-$("reset").addEventListener("click", async () => {
-  if (!confirm(t("optResetConfirm"))) return;
-  await chrome.storage.sync.clear();
-  config = { ...DEFAULTS };
-  render();
-  flash(t("optResetDone"), "ok");
-});
-
-// Live-refresh when another window edits the settings.
-chrome.storage.onChanged.addListener((changes, area) => {
+// Keep another window's edits in sync, unless the user is mid-edit here.
+chrome.storage.onChanged.addListener((_changes, area) => {
   if (area !== "sync") return;
-  if (document.activeElement && ["INPUT", "SELECT"].includes(document.activeElement.tagName)) return;
+  if (document.activeElement && ["INPUT", "TEXTAREA"].includes(document.activeElement.tagName)) return;
   loadConfig().then((c) => {
-    config = c;
+    config = { ...DEFAULTS, ...c };
     render();
   });
 });
 
-(async () => {
-  config = await loadConfig();
-  render();
-})();
+render();
+$("target").focus();

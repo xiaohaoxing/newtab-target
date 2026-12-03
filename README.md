@@ -57,19 +57,24 @@ cd newtab-target
 Then load **`src/`** through *Load unpacked* — it is the extension root (manifest at the top).
 `npm run build` additionally produces `dist/newtab-target-v<version>.zip` for the store.
 
-The first install opens the settings page. Set a target and you are done.
+The first install opens the settings popover. Set a target and you are done — it saves
+when you press Enter or leave the field.
 
 ## Settings
 
+Everything fits in one small popover: the URL, an on/off switch, and two controls behind
+**Advanced**. There is no explanatory copy on screen — the few things worth knowing sit
+behind a small ⓘ tooltip.
+
 | Option | What it does |
 | --- | --- |
-| **Enable redirection** | Off gives you Chrome's normal new tab page back. |
-| **Target URL** | `localhost:3003` is fine — `http://` is added for you. |
-| **When a new tab opens** | `Navigate this tab` · `Keep Chrome's new tab and open the target beside it` · `Show a card with the link` |
-| **Pinned tabs** | Optionally open the target in a separate tab so the pinned slot survives. |
-| **Reachability check** | Probe the target first; show a "start it" card when nothing answers. |
-| **Countdown** | `0–30` seconds before navigating. Press `Esc` to cancel. |
-| **Rules** | First matching pattern wins. Wildcards `*` and `?`. |
+| **URL** | The one thing that matters. `localhost:3003` is fine — `http://` is added for you. |
+| **On / off** | Off gives you Chrome's normal new tab page back. |
+| **Advanced → countdown** | Seconds before opening (`0–30`). Press `Esc` to stay. |
+| **Advanced → check target first** | Probe the target and show a Retry card when nothing answers. |
+
+The popover opens from the toolbar icon, from `chrome://extensions` → *Extension options*,
+and from the Retry/error card on the new tab page.
 
 ### Rules
 
@@ -95,8 +100,8 @@ A rule may override the target, the mode, or both. Empty fields fall back to the
 | Permission | Why |
 | --- | --- |
 | `storage` | Save your settings, synced with your Chrome profile. |
-| `tabs` | Create the separate tab used by "open beside it" and by pinned-tab handling. |
-| `optional_host_permissions` | **Optional.** Only requested when you click "Grant access" — lets the extension read the real HTTP status when probing. Without it, the probe still works but cannot distinguish a 200 from a 500. |
+| `tabs` | Read the current tab's URL so rule matching can tell how a tab was opened. |
+| `optional_host_permissions` | **Optional.** Lets the extension read the real HTTP status when probing a target you granted. Without it, the probe still works but cannot distinguish a 200 from a 500. |
 
 Nothing is ever sent anywhere. There is no remote code, no analytics, no external requests
 except the reachability probe to the target you configured.
@@ -138,8 +143,8 @@ by Chrome.
 src/                     the extension root (== archive root)
   manifest.json          MV3, localized via _locales
   newtab.html/.js/.css   the shim that runs on every new tab
-  options.html/.js/.css  settings UI
-  background.js          service worker: options page, reachability probe
+  options.html/.js/.css  the settings popover
+  background.js          service worker: opens the settings popover, reachability probe
   tokens.css             shared design tokens
   shared/config.js       defaults, rule matching, URL helpers
   shared/i18n.js         chrome.i18n wrapper used by both pages

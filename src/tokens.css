@@ -1,23 +1,38 @@
+/* Shared design tokens: quiet surfaces, one warm accent, small radii. */
+
 :root {
-  color-scheme: dark light;
-  --bg: #0f172a;
-  --card: #1e293b;
-  --card-2: #172033;
-  --text: #e2e8f0;
-  --muted: #94a3b8;
-  --accent: #3b82f6;
-  --bad: #ef4444;
-  --good: #10b981;
-  --line: rgba(148, 163, 184, 0.22);
+  color-scheme: light dark;
+
+  --bg: #f7f6f3;          /* page wash behind the popover */
+  --surface: #ffffff;     /* the popover itself */
+  --surface-2: #f4f3ef;   /* inputs, hover fills */
+  --text: #1d1b18;
+  --muted: #6b675f;
+  --line: #e5e2db;
+  --line-strong: #d3cfc6;
+  --accent: #e5673f;      /* PostHog-ish warm orange */
+  --accent-hover: #d2592f;
+  --accent-soft: rgba(229, 103, 63, 0.12);
+  --bad: #c2410c;
+  --good: #2f7d5b;
+  --focus: rgba(229, 103, 63, 0.35);
+  --shadow: 0 1px 2px rgba(28, 25, 20, 0.06), 0 12px 32px rgba(28, 25, 20, 0.10);
 }
 
-@media (prefers-color-scheme: light) {
+@media (prefers-color-scheme: dark) {
   :root {
-    --bg: #f8fafc;
-    --card: #ffffff;
-    --card-2: #f1f5f9;
-    --text: #0f172a;
-    --muted: #64748b;
-    --line: rgba(15, 23, 42, 0.12);
+    --bg: #16150f;
+    --surface: #1f1e19;
+    --surface-2: #262521;
+    --text: #f1efe9;
+    --muted: #a19d93;
+    --line: #33312b;
+    --line-strong: #45423a;
+    --accent: #f07a4f;
+    --accent-hover: #f68e64;
+    --accent-soft: rgba(240, 122, 79, 0.16);
+    --bad: #f59e7a;
+    --good: #6fbf97;
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 16px 40px rgba(0, 0, 0, 0.45);
   }
 }

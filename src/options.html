@@ -2,107 +2,52 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <title>NewTab Target — Settings</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>NewTab Target</title>
   <link rel="stylesheet" href="options.css">
 </head>
 <body>
-  <header>
-    <h1 data-i18n="extName">NewTab Target</h1>
-    <p class="muted" data-i18n="optSubtitle"></p>
-  </header>
-
-  <main>
-    <section class="card">
-      <label class="switch-row">
-        <input type="checkbox" id="enabled">
-        <span data-i18n="optEnabled"></span>
+  <!-- A compact popover, not a settings page: set the URL, done. -->
+  <main class="sheet" role="dialog" aria-labelledby="title">
+    <header class="sheet-head">
+      <h1 id="title">NewTab Target</h1>
+      <label class="toggle" data-i18n-title="optEnabledHint">
+        <input type="checkbox" id="enabled" role="switch" aria-label="NewTab Target">
+        <span class="track" aria-hidden="true"></span>
       </label>
-      <p class="muted" data-i18n="optEnabledHint"></p>
-    </section>
+    </header>
 
-    <section class="card">
-      <h2 data-i18n="optTargetSection"></h2>
+    <form id="form" autocomplete="off" novalidate>
       <div class="field">
-        <label for="target" data-i18n="optTargetUrl"></label>
-        <input type="text" id="target" placeholder="http://localhost:3003/" spellcheck="false">
-        <p class="muted" data-i18n="optTargetHint"></p>
+        <input id="target" type="text" inputmode="url" spellcheck="false"
+               aria-label="URL"
+               aria-describedby="hint"
+               data-i18n-placeholder="optTargetPlaceholder"
+               placeholder="http://localhost:3003">
       </div>
+      <!-- Only used for problems: a blank or valid field shows nothing. -->
+      <p class="hint" id="hint" role="status"></p>
 
-      <div class="field">
-        <label for="mode" data-i18n="optMode"></label>
-        <select id="mode">
-          <option value="replace" data-i18n="optModeReplace"></option>
-          <option value="open-new" data-i18n="optModeOpenNew"></option>
-          <option value="keep" data-i18n="optModeKeep"></option>
-        </select>
-      </div>
-
-      <div class="field">
-        <label for="openInNewTabWhen" data-i18n="optPinned"></label>
-        <select id="openInNewTabWhen">
-          <option value="never" data-i18n="optPinnedNever"></option>
-          <option value="pinned" data-i18n="optPinnedSeparate"></option>
-        </select>
-        <p class="muted" data-i18n="optPinnedHint"></p>
-      </div>
-    </section>
-
-    <section class="card">
-      <h2 data-i18n="optBehaviourSection"></h2>
-
-      <div class="field">
-        <label for="healthCheck" data-i18n="optHealth"></label>
-        <select id="healthCheck">
-          <option value="true" data-i18n="optHealthOn"></option>
-          <option value="false" data-i18n="optHealthOff"></option>
-        </select>
-        <p class="muted" data-i18n="optHealthHint"></p>
-        <div class="row">
-          <button type="button" id="grant" data-i18n="optGrantLabel"></button>
-          <span class="muted" id="grant-state"></span>
+      <details class="advanced" id="advanced">
+        <summary data-i18n="optAdvanced"></summary>
+        <div class="advanced-body">
+          <div class="row">
+            <label class="unit">
+              <input id="countdown" type="number" min="0" max="30" step="1" inputmode="numeric"
+                     data-i18n-title="optCountdownHint" aria-label="Countdown">
+              <span data-i18n="optCountdownSecs"></span>
+            </label>
+            <label class="check">
+              <input type="checkbox" id="healthCheck">
+              <span data-i18n="optHealth"></span>
+              <span class="tip" data-i18n-title="optHealthHint" tabindex="0" role="img" aria-label="More information">i</span>
+            </label>
+          </div>
         </div>
-      </div>
+      </details>
 
-      <div class="field">
-        <label for="countdown" data-i18n="optCountdown"></label>
-        <div class="inline">
-          <input type="number" id="countdown" min="0" max="30" step="1">
-          <span class="muted" data-i18n="optCountdownUnit"></span>
-        </div>
-        <p class="muted" data-i18n="optCountdownHint"></p>
-      </div>
-    </section>
-
-    <section class="card">
-      <h2 data-i18n="optRulesSection"></h2>
-      <p class="muted" data-i18n="optRulesHint"></p>
-      <table id="rules">
-        <thead>
-          <tr>
-            <th data-i18n="optThPattern"></th>
-            <th data-i18n="optThTarget"></th>
-            <th data-i18n="optThMode"></th>
-            <th></th>
-          </tr>
-        </thead>
-        <tbody></tbody>
-      </table>
-      <div class="row">
-        <button type="button" id="add-rule" data-i18n="optAddRule"></button>
-      </div>
-    </section>
-
-    <section class="card">
-      <h2 data-i18n="optDataSection"></h2>
-      <div class="row">
-        <button type="button" id="export" data-i18n="optExport"></button>
-        <button type="button" id="import" data-i18n="optImport"></button>
-        <button type="button" id="reset" data-i18n="optReset"></button>
-      </div>
-      <input type="file" id="import-file" accept="application/json" hidden>
-    </section>
-
-    <p class="muted center" id="status" role="status"></p>
+      <button type="submit" class="btn primary" id="go" disabled data-i18n="optDone"></button>
+    </form>
   </main>
 
   <script type="module" src="options.js"></script>

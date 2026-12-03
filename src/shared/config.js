@@ -1,18 +1,12 @@
 // Shared option schema + helpers.
 // Used by the options page, the background worker and the new-tab shim (via <script>-free import).
 
+// Only keys the settings popover exposes are configurable. Older synced storage may still
+// carry `mode` / `openInNewTabWhen` / `delayMs`; they are ignored — the shim always follows
+// the target in this tab, and pinned tabs resolve like any other.
 export const DEFAULTS = {
   enabled: true,
   target: "http://localhost:3003/",
-  // "replace" -> follow the target inside the new tab
-  // "open-new" -> park the new tab on the fallback page and open the target in a second tab
-  // "keep"     -> render a short "send to target" card (no automatic navigation)
-  mode: "replace",
-  // Wait this long before navigating. A tiny delay lets Chrome finish creating the tab,
-  // and makes quick Cmd+T / Cmd+W rounds feel instant instead of flashing the page.
-  delayMs: 0,
-  openInNewTabWhen: "never", // "never" | "pinned"
-  fallbackNewTab: "", // empty -> chrome://newtab (only used by "open-new" / errors)
   showCountdown: true,
   countdownSeconds: 0, // > 0 shows a cancellable countdown before navigating
   rules: [], // [{ id, pattern, target, mode }]
@@ -48,12 +42,12 @@ export function resolveTarget(config, urls) {
     if (list.some((u) => re.test(u))) {
       return {
         target: rule.target || config.target,
-        mode: rule.mode || config.mode,
+        mode: rule.mode || "replace",
         matchedRule: rule.pattern,
       };
     }
   }
-  return { target: config.target, mode: config.mode, matchedRule: null };
+  return { target: config.target, mode: "replace", matchedRule: null };
 }
 
 export async function loadConfig() {
@@ -75,6 +69,22 @@ export function normaliseUrl(input) {
   if (/^https?:\/\//i.test(raw)) return raw;
   if (raw.startsWith("//")) return `https:${raw}`;
   return `http://${raw}`;
+}
+
+/**
+ * Validate what `normaliseUrl` produced. Bare input gets `http://` tacked on, so a typo
+ * like "localh ost" would otherwise be saved as a host Chrome only fails on much later.
+ * Browsers percent-encode spaces in a host rather than reject it, so check that too.
+ */
+export function isValidTarget(url) {
+  try {
+    const u = new URL(url);
+    if (!/^(https?|chrome|chrome-extension|edge|about|file|data):$/.test(u.protocol)) return false;
+    // No spaces or other junk in the host; IPv6 literals keep their brackets.
+    return /^(\[[0-9a-f:.]+\]|[a-z0-9.-]+)(:\d+)?$/i.test(u.hostname) && !/%\d\d/.test(u.hostname);
+  } catch {
+    return false;
+  }
 }
 
 /** Turn a raw URL into something short enough for a tab title. */

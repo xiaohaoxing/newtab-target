@@ -1,104 +1,265 @@
 @import url("./tokens.css");
 
+/* Settings are a popover, not a page: a single card, no document scroll. */
+
+* { box-sizing: border-box; }
+
+html, body { height: 100%; margin: 0; }
+
 body {
-  display: block;
-  padding: 0;
-}
-
-header {
-  max-width: 760px;
-  margin: 0 auto;
-  padding: 40px 24px 8px;
-}
-
-header h1 {
-  font-size: 22px;
-  margin: 0 0 6px;
-}
-
-main {
-  max-width: 760px;
-  margin: 0 auto;
-  padding: 8px 24px 64px;
+  background: var(--bg);
+  color: var(--text);
+  font: 13.5px/1.5 -apple-system, "Segoe UI", "PingFang SC", "Noto Sans CJK SC", system-ui, sans-serif;
   display: grid;
-  gap: 16px;
+  place-items: center;
+  padding: 24px;
+  -webkit-font-smoothing: antialiased;
 }
 
-.card { padding: 20px 22px; }
+.sheet {
+  width: 100%;
+  max-width: 400px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+  padding: 16px 18px;
+}
 
-h2 {
-  font-size: 14px;
+/* ── header: title + enable switch ── */
+
+.sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+h1 {
+  margin: 0;
+  font-size: 15px;
   font-weight: 600;
-  margin: 0 0 12px;
-  letter-spacing: 0.01em;
+  letter-spacing: -0.01em;
 }
 
-.field { margin: 14px 0; }
-.field:first-of-type { margin-top: 0; }
-.field > label {
-  display: block;
-  font-size: 12.5px;
-  color: var(--muted);
-  margin-bottom: 6px;
-}
+/* ── the one field that matters ── */
 
-input[type="text"], input[type="number"], select {
+input[type="text"], input[type="number"] {
   width: 100%;
   font: inherit;
   color: var(--text);
-  background: var(--card-2);
-  border: 1px solid var(--line);
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
   border-radius: 8px;
-  padding: 8px 10px;
+  padding: 9px 11px;
+  transition: border-color 120ms ease, box-shadow 120ms ease;
 }
 
-input[type="number"] { width: 90px; }
-
-input:focus, select:focus {
-  outline: 2px solid rgba(59, 130, 246, 0.45);
-  outline-offset: 1px;
+input[type="text"] {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12.5px;
 }
 
-.inline { display: flex; align-items: center; gap: 8px; }
+input::placeholder { color: var(--muted); opacity: 0.7; }
 
-.switch-row {
-  display: flex;
-  align-items: center;
-  gap: 10px;
+input[type="text"]:hover, input[type="number"]:hover { border-color: var(--muted); }
+
+input[type="text"]:focus, input[type="number"]:focus, input[type="checkbox"]:focus-visible {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--focus);
+}
+
+body.is-invalid input[type="text"] { border-color: var(--bad); }
+
+/* Only problems get a line of their own; the sheet is otherwise copy-free. */
+.hint {
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.hint.bad { color: var(--bad); }
+
+.hint[hidden] { display: none; }
+
+/* ── small "i" affordance for the few things that need explaining ── */
+
+.tip {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  border: 1px solid var(--line-strong);
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 600;
+  font-style: normal;
+  line-height: 13px;
+  text-align: center;
+  cursor: help;
+  position: relative;
+}
+
+.tip:hover, .tip:focus-visible { color: var(--text); border-color: var(--muted); outline: none; }
+
+/* The tooltip itself: a quiet bubble above the icon. */
+.tip::after {
+  content: attr(title);
+  position: absolute;
+  right: -6px;
+  bottom: calc(100% + 8px);
+  width: max-content;
+  max-width: 220px;
+  padding: 6px 9px;
+  border-radius: 7px;
+  background: var(--text);
+  color: var(--surface);
+  font-size: 11.5px;
+  font-weight: 400;
+  line-height: 1.4;
+  text-align: left;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 120ms ease;
+  z-index: 1;
+}
+
+.tip:hover::after, .tip:focus-visible::after { opacity: 1; visibility: visible; }
+
+/* ── primary action ── */
+
+.btn {
+  width: 100%;
+  margin-top: 16px;
+  font: inherit;
+  font-size: 13px;
   font-weight: 500;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  padding: 8px 12px;
   cursor: pointer;
 }
 
-.switch-row input { width: 16px; height: 16px; accent-color: var(--accent); }
+.btn.primary { background: var(--accent); color: #fff; }
 
-table { width: 100%; border-collapse: collapse; }
+.btn.primary:hover:not(:disabled) { background: var(--accent-hover); }
 
-th {
-  text-align: left;
-  font-size: 11.5px;
-  font-weight: 600;
+.btn:disabled { opacity: 0.45; cursor: default; }
+
+/* ── enable switch ── */
+
+.toggle {
+  display: inline-flex;
+  align-items: center;
+  cursor: pointer;
+  user-select: none;
+  flex-shrink: 0;
+}
+
+.toggle input { position: absolute; opacity: 0; pointer-events: none; }
+
+.track {
+  width: 30px;
+  height: 18px;
+  border-radius: 999px;
+  background: var(--line-strong);
+  position: relative;
+  transition: background 140ms ease;
+  flex-shrink: 0;
+}
+
+.track::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+  transition: transform 140ms ease;
+}
+
+.toggle input:checked + .track { background: var(--accent); }
+.toggle input:checked + .track::after { transform: translateX(12px); }
+.toggle input:focus-visible + .track { box-shadow: 0 0 0 3px var(--focus); }
+
+body.is-disabled .field { opacity: 0.55; }
+
+/* ── advanced disclosure ── */
+
+.advanced {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
+.advanced > summary {
+  list-style: none;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 500;
   color: var(--muted);
-  padding: 0 6px 6px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
 }
 
-td { padding: 4px 6px; }
+.advanced > summary::-webkit-details-marker { display: none; }
 
-td input, td select { width: 100%; }
-
-td.remove button {
-  padding: 6px 10px;
-  color: var(--bad);
-  border-color: transparent;
-  background: none;
+.advanced > summary::before {
+  content: "";
+  width: 5px;
+  height: 5px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: rotate(-45deg);
+  transition: transform 120ms ease;
+  margin-right: 1px;
 }
 
-.center { text-align: center; }
+.advanced[open] > summary::before { transform: rotate(45deg); }
 
-.row { gap: 8px; }
+.advanced > summary:hover { color: var(--text); }
 
-button:disabled { opacity: 0.5; cursor: not-allowed; }
+.advanced-body {
+  padding-top: 12px;
+  display: grid;
+}
 
-#status { min-height: 20px; }
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
 
-.ok { color: var(--good); }
-.bad { color: var(--bad); }
+.unit, .check {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12.5px;
+  color: var(--text);
+  white-space: nowrap;
+}
+
+.unit { cursor: default; }
+
+.unit input { width: 52px; padding: 4px 6px; text-align: center; }
+
+.unit span { color: var(--muted); font-size: 12px; }
+
+.check { cursor: pointer; }
+
+.check input {
+  width: 15px;
+  height: 15px;
+  margin: 0;
+  accent-color: var(--accent);
+  cursor: pointer;
+}

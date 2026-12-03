@@ -9,7 +9,8 @@
 // Outputs into branding/:
 //     store-icon-128.png          128x128
 //     screenshot-1-newtab.png     1280x800
-//     screenshot-2-options.png    1280x800
+//     screenshot-2-options.png     1280x800 (light)
+//     screenshot-2-options-dark.png 1280x800 (dark)
 //     promo-small-440x280.png     440x280
 //     promo-marquee-1400x560.png  1400x560
 
@@ -87,25 +88,40 @@ async function capture(cdp, path, { width = 1280, height = 800, dark = false } =
   console.log("wrote", path.split("/").pop());
 }
 
-// ── 1. seed a neutral configuration ────────────────────────────────────────
+// ── 1. the settings popover, centred on a clean 1280x800 canvas ───────────
 {
-  const cdp = await openPage(`chrome-extension://${extId}/options.html`);
+  const seed = {
+    enabled: true,
+    target: "https://dashboard.example.com/",
+    countdownSeconds: 0,
+    healthCheck: true,
+  };
+  const cdp = await connect((await targets()).find((t) => t.type === "page").webSocketDebuggerUrl);
+  const shot = async (name) => {
+    await sleep(600);
+    const res = await cdp.send("Page.captureScreenshot", {
+      format: "png",
+      clip: { x: 0, y: 0, width: 1280, height: 800, scale: 1 },
+    });
+    writeFileSync(join(outDir, name), Buffer.from(res.result.data, "base64"));
+    console.log("wrote", name);
+  };
+
+  await cdp.send("Page.navigate", { url: `chrome-extension://${extId}/options.html` });
+  await sleep(800);
   await cdp.send("Runtime.evaluate", {
-    expression: `chrome.storage.sync.set(${JSON.stringify({
-      enabled: true,
-      target: "https://dashboard.example.com/",
-      mode: "replace",
-      openInNewTabWhen: "pinned",
-      healthCheck: true,
-      countdownSeconds: 0,
-      rules: [{ pattern: "http://localhost:*", target: "http://localhost:8080/", mode: "replace" }],
-    })}).then(() => location.reload())`,
+    expression: `chrome.storage.sync.set(${JSON.stringify(seed)}).then(() => location.reload())`,
     awaitPromise: true,
   });
-  await sleep(400);
-  await cdp.send("Runtime.evaluate", { expression: "window.scrollTo(0, 0)" });
-  await sleep(1500);
-  await capture(cdp, join(outDir, "screenshot-2-options.png"), { dark: true });
+  await cdp.send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-scheme", value: "light" }] });
+  await cdp.send("Emulation.setDeviceMetricsOverride", { width: 1280, height: 800, deviceScaleFactor: 1, mobile: false });
+  await sleep(800);
+  await shot("screenshot-2-options.png");
+
+  // Dark variant, for the listing's "works in dark mode" claim.
+  await cdp.send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-scheme", value: "dark" }] });
+  await sleep(200);
+  await shot("screenshot-2-options-dark.png");
   cdp.close();
 }
 
